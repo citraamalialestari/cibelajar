@@ -1,0 +1,17 @@
+{
+  "name": "中文 · Belajar Mandarin HSK 1–3",
+  "short_name": "中文",
+  "description": "Belajar Mandarin HSK 1–3 (A1–B1) dalam bahasa Indonesia.",
+  "lang": "id",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff7f9",
+  "theme_color": "#ffdbe6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

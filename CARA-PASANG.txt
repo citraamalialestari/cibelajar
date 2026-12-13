@@ -1,0 +1,82 @@
+中文 · BELAJAR MANDARIN HSK 1–3 — CARA MEMASANG
+=================================================
+
+Isi paket
+---------
+index.html            Aplikasi utama (semua tab materi, latihan soal, statistik)
+lab.html              发音 Lab — 60 kata yang sering salah ucap
+shared.js             Mesin suara, pewarnaan nada, penyimpanan
+data.js               Semua materi: kosakata, grammar, bank soal, budaya
+style.css             Tampilan pastel (mode terang & gelap)
+sw.js                 Service worker agar bisa dipakai offline
+manifest.webmanifest  Info aplikasi (nama, ikon, layar penuh)
+icon-*.png, apple-touch-icon.png, icon.svg   Ikon aplikasi
+_headers              Pengaturan cache untuk Netlify (jangan dihapus)
+
+Ikon juga sudah ditanam langsung di dalam index.html dan lab.html.
+
+
+1. UNGGAH KE NETLIFY DROP (gratis, sekitar 2 menit)
+--------------------------------------------------
+1) Ekstrak (unzip) file ZIP ini di komputer. Akan muncul satu folder
+   berisi index.html dan file lainnya.
+2) Buka https://app.netlify.com/drop di browser komputer.
+3) Seret (drag) FOLDER hasil ekstrak itu ke kotak di halaman tersebut.
+   Pastikan index.html ada langsung di dalam folder yang diseret,
+   bukan di dalam sub-folder lagi.
+4) Tunggu beberapa detik. Netlify memberi alamat seperti
+   https://nama-acak-123.netlify.app
+5) Supaya situs tidak terhapus otomatis, daftar/masuk akun Netlify
+   (gratis) saat diminta, lalu klaim situsnya. Di Site settings kamu
+   juga bisa mengganti namanya, misalnya belajar-mandarin-kamu.netlify.app.
+
+Memperbarui nanti: di Netlify buka situsmu → tab Deploys → seret
+folder versi baru ke kotak "Drag and drop".
+
+
+2. PASANG DI IPHONE (iOS 18) SEBAGAI APLIKASI
+--------------------------------------------
+1) Buka alamat Netlify-mu di SAFARI (bukan Chrome).
+2) Ketuk tombol Bagikan (kotak dengan panah ke atas).
+3) Pilih "Tambah ke Layar Utama" / "Add to Home Screen".
+   Pastikan "Buka sebagai Aplikasi Web" menyala bila ada pilihannya.
+4) Ketuk "Tambah". Ikon maskot 中文 muncul di layar utama.
+5) Buka dari ikon itu: aplikasi tampil layar penuh, tanpa bilah Safari.
+
+Mode offline: buka aplikasi sekali saat online dan kunjungi beberapa
+tab. Setelah itu aplikasi tetap bisa dibuka tanpa internet. Animasi
+urutan goresan (tab Hanzi) perlu internet saat pertama kali dibuka
+untuk tiap karakter.
+
+
+3. SUARA MANDARIN DI IPHONE
+---------------------------
+Aplikasi memakai suara bawaan iPhone dan otomatis memilih suara
+Mandarin Tiongkok Daratan yang paling jelas (bukan suara "lucu"
+atau Eloquence). Jika suara tidak keluar atau terdengar aneh:
+
+1) Pengaturan → Aksesibilitas → Konten Lisan → Suara.
+2) Pilih "Mandarin (Tiongkok Daratan)" / "Chinese (China mainland)".
+3) Unduh "Tingting" atau "Lilian" — pilih versi "Ditingkatkan" /
+   "Premium" bila ada (ukurannya lebih besar, suaranya lebih alami).
+4) Tutup aplikasi sepenuhnya (geser ke atas dari pengalih aplikasi),
+   lalu buka lagi.
+5) Di aplikasi, ketuk ikon roda gigi → "Suara Mandarin" untuk memilih
+   suara secara manual dan menekan "Tes suara".
+
+Pastikan tombol bisu (silent) di samping iPhone tidak aktif dan volume
+media cukup keras.
+
+
+4. CATATAN
+----------
+- Semua progres (hari beruntun, statistik, kata hafal, soal yang salah,
+  rencana belajar) tersimpan di perangkat dan browser yang dipakai.
+  Ikon di layar utama dan Safari biasa bisa punya data yang terpisah.
+- Mulai 13 Desember 2026 ujian HSK reguler memakai format HSK 3.0.
+  Cek format dan jadwal terbaru di https://www.chinesetest.cn
+- Membuka index.html langsung dari file (tanpa Netlify) tetap bisa
+  dipakai untuk mencoba, tapi mode offline dan "Tambah ke Layar Utama"
+  hanya berfungsi lewat alamat https (misalnya Netlify).
+
+加油！Semangat belajar!
