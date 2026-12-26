@@ -23,12 +23,12 @@ R.arena = v => {
   const g = gstat(); const lvN = level(ST.xp); const next = Math.pow(lvN, 2) * 40, prev = Math.pow(lvN - 1, 2) * 40;
   v.innerHTML = pageHead(t('Arena'), t('Level {l} · {x} XP', { l: lvN, x: ST.xp }), tt({ size: 110, eyes: 'star', mouth: 'laugh', props: ['trophy'], armL: 150 }), 'var(--peach)') + `
   <div class="card"><div class="row"><b>${t('Menuju level {n}', { n: lvN + 1 })}</b><span class="sp"></span><span class="small">${ST.xp - prev}/${next - prev}</span></div><div class="bar"><i style="width:${(ST.xp - prev) / (next - prev) * 100}%"></i></div></div>
-  <a class="card c-lav row" href="#/daily" style="margin-top:12px;text-decoration:none;color:inherit;align-items:center">${scene('flag', 80)}<div class="sp"><h3>${t('Tantangan harian')}</h3><p class="small">${LS.get('dailyDone', '') === dkey() ? t('Sudah selesai hari ini') : t('10 soal, sama untuk hari ini')}</p></div></a>
-  <div class="grid" style="margin-top:12px">${GAMES.map(x => `<a class="tile hue" href="#/game/${x.id}" style="--h:${x.c};min-height:140px"><b>${esc(t(x.n))}</b><span>${esc(t(x.d))}</span>${g.best[x.id] ? `<span class="small"><b>${t('Rekor')}: ${g.best[x.id]}</b></span>` : ''}${friend(x.fr, 60)}</a>`).join('')}</div>
+  <a class="nextcard s-lav" href="#/daily">${scene('flag', 96)}<span class="nct"><small>${LS.get('dailyDone', '') === dkey() ? t('Sudah selesai hari ini') : t('10 soal, sama untuk hari ini')}</small><b>${t('Tantangan harian')}</b><span class="btn">${IC.play} ${t('Mulai')}</span></span></a>
+  <div class="grid" style="margin-top:20px">${GAMES.map(x => `<a class="tile hue" href="#/game/${x.id}" style="--h:${x.c};min-height:150px"><b>${esc(t(x.n))}</b><span>${esc(t(x.d))}</span>${g.best[x.id] ? `<span class="small"><b>${t('Rekor')}: ${g.best[x.id]}</b></span>` : ''}${friend(x.fr, 60)}</a>`).join('')}</div>
   <div class="sec"><h2>${t('Lencana')}</h2><span class="sp"></span><a class="small" href="#/progress">${t('Lihat semua')}</a></div>
   <div class="row">${badgesGot().map(b => friend(b[3], 46)).join('') || `<p class="small">${t('Lencana pertama menunggumu.')}</p>`}</div>`;
 };
-R.game = (v, id) => need('txt').then(() => { BANK = null; const gm = GAMES.find(x => x.id === id) || GAMES[0]; (GM[gm.id] || GM.kilat)(v, gm); });
+R.game = (v, id) => need('txt').then(() => { BANK = null; const gm = GAMES.find(x => x.id === id) || GAMES[0]; enterSession({ title: t(gm.n), back: 'arena' }); (GM[gm.id] || GM.kilat)(v, gm); });
 const gameHead = (gm, extra) => pageHead(esc(t(gm.n)), esc(t(gm.d)), friend(gm.fr, 90), 'var(--peach)').replace('class="phead s-peach"', `class="phead s-peach hue" style="--h:${gm.c}"`) + (extra || '');
 /* permainan berbasis sesi biasa */
 const sessGame = (pick2, n = 8) => (v, gm) => { const qs = pick2(n); runSession(v, { title: t(gm.n), qs, onDone: r => gameEnd(gm.id, r.c), again: { fn: () => R.game(v, gm.id), back: 'arena' } }); };

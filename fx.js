@@ -69,19 +69,19 @@ function swipe(elm, o) {
 const TT_SAY = [['你好 ！', 'Nǐ hǎo!', 'Halo!', 'Hello!'], ['加油 ！', 'Jiāyóu!', 'Semangat!', 'You can do it!'], ['我 是 团团 。', 'Wǒ shì Tuántuan.', 'Aku Tuantuan.', 'I\'m Tuantuan.'], ['今天 学 什么 ？', 'Jīntiān xué shénme?', 'Hari ini belajar apa?', 'What shall we learn today?'], ['太 棒 了 ！', 'Tài bàng le!', 'Hebat sekali!', 'Awesome!'], ['我们 一起 学 汉语 吧 ！', 'Wǒmen yìqǐ xué Hànyǔ ba!', 'Ayo belajar Mandarin bersama!', 'Let\'s learn Chinese together!'], ['月亮 很 漂亮 。', 'Yuèliang hěn piàoliang.', 'Bulannya cantik.', 'The moon is pretty.']];
 const TT_POSE = ['wave', 'flag', 'balloon', 'kite', 'dance', 'wand', 'plum', 'milktea'];
 function heroInteract(hero) {
-  if (!hero) return; let k = 0;
-  const btn = $('.htt', hero), bub = $('.hbubble', hero);
-  btn.addEventListener('click', () => {
-    const line = TT_SAY[k++ % TT_SAY.length]; const pose = TT_POSE[k % TT_POSE.length];
-    btn.innerHTML = scene(pose, 140); const s = $('svg', btn); s.classList.add('jumpy', 'alive'); sfx('tap');
-    bub.innerHTML = `<span class="zh">${zh(line[0], { cls: 'nopop' })}</span><br><span class="small">${esc(IDN() ? line[2] : line[3])}</span>`;
-    bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = '';
-    say(plain(line[0])); sparkle(btn, 8);
-  });
-  const svg = $('svg.garden', hero);
+  if (!hero) return; let k = 0; const bub = $('.hbubble', hero), svg = $('svg.garden', hero), g = $('.ttw', svg);
+  const hello = () => {
+    const line = TT_SAY[k++ % TT_SAY.length]; const pose = TT_POSE[k % TT_POSE.length]; const box = $('svg', g); const w = +box.getAttribute('width');
+    box.innerHTML = scene(pose, w); g.classList.remove('jumpy'); void g.getBoundingClientRect(); g.classList.add('jumpy'); sfx('tap');
+    if (bub) { bub.innerHTML = `${zh(line[0], { cls: 'nopop' })}<br><span class="small">${esc(IDN() ? line[2] : line[3])}</span>`; bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = ''; }
+    else toast(plain(line[0]) + ' · ' + (IDN() ? line[2] : line[3]));
+    say(plain(line[0])); sparkle(g, 8);
+  };
+  if (bub) bub.onclick = hello;
   svg.addEventListener('click', e => {
+    if (e.target.closest('[data-tt]')) return hello();
     const lan = e.target.closest('[data-lan]'); if (lan) { lan.classList.toggle('lit'); sfx(lan.classList.contains('lit') ? 'ok' : 'tap'); return; }
-    const mo = e.target.closest('[data-moon]'); if (mo) { toast(t('Bulan terisi dari {n} hari belajar', { n: LS.get('days', []).length })); return; }
+    const mo = e.target.closest('[data-moon]'); if (mo) { toast(t('Bulan terisi mengikuti pelajaran HSK yang kamu selesaikan.')); return; }
     const pond = e.target.closest('[data-pond]'); if (pond) { const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const p = pt.matrixTransform(svg.getScreenCTM().inverse()); const g = $('.ripples', svg); for (let i = 0; i < 2; i++) { const c = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); c.setAttribute('cx', p.x); c.setAttribute('cy', p.y); c.setAttribute('rx', 12); c.setAttribute('ry', 4); c.setAttribute('class', 'ripple'); c.style.animationDelay = i * .25 + 's'; g.appendChild(c); setTimeout(() => c.remove(), 1700); } sfx('flip'); }
   });
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => es.forEach(x => hero.classList.toggle('off', !x.isIntersecting))); io.observe(hero); const prev = cleanup; cleanup = () => { io.disconnect(); prev && prev(); }; }

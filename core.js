@@ -244,6 +244,7 @@ let RADM = null; const radOf = c => { if (!RADM) { RADM = {}; (D.RAD || '').spli
 
 /* ---------- ikon kecil antarmuka ---------- */
 const IC = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.4" fill="currentColor"/></svg>',
   vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
   slow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15c0-4 3.5-7 8-7s8 3 8 7z"/><path d="M20 13h2"/><path d="M6 15v2M18 15v2"/><path d="M9 9.5 12 15l3-5.5"/></svg>',
   back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"/></svg>',
@@ -301,7 +302,10 @@ function sheet(html, o = {}) {
 function closeSheet() { $$('.sheet').forEach(s => s.remove()); }
 
 /* ---------- tema ---------- */
-function theme() { const th = CFG.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : CFG.theme; document.documentElement.dataset.theme = th; const m = $('meta[name=theme-color]'); if (m) m.content = th === 'dark' ? '#201E30' : '#FBFAFD'; }
+const SKY_TOP = { pagi: '#FBD3E0', siang: '#A6D3FA', sore: '#C7A6EA', malam: '#231F4E' };
+function theme() { const th = CFG.theme === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : CFG.theme; document.documentElement.dataset.theme = th; barColor(); }
+/* warna bilah status mengikuti langit di Beranda, dan latar aplikasi di halaman lain */
+function barColor() { const m = $('meta[name=theme-color]'); if (m) m.content = (typeof curRoute !== 'undefined' && (curRoute === 'home' || curRoute === 'learn') && !document.body.classList.contains('insess')) ? SKY_TOP[timeOfDay()] : document.documentElement.dataset.theme === 'dark' ? '#1B1830' : '#F8F5FE'; }
 function applyCfg() {
   const b = document.body; b.classList.toggle('pyTap', CFG.py === 'tap'); b.classList.toggle('pyHide', CFG.py === 'hidden'); b.classList.toggle('noTone', !CFG.tone);
   document.documentElement.lang = CFG.lang === 'zh' ? 'zh-Hans' : CFG.lang; document.documentElement.dir = CFG.lang === 'ar' ? 'rtl' : 'ltr'; theme();
@@ -314,7 +318,7 @@ const alive = id => id === RID;
 const MAIN = ['home', 'learn', 'practice', 'arena', 'sim', 'progress'];
 function go(h) { if (location.hash === '#/' + h) route(); else location.hash = '#/' + h; }
 function route() {
-  RID++; stopSay(); closeSheet(); if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
+  RID++; stopSay(); closeSheet(); leaveSession(); $$('#celeb,#combo,.confetti').forEach(x => x.remove()); if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
   const raw = location.hash.replace(/^#\/?/, '') || 'home'; const [name, ...args] = raw.split('/');
   const fn = R[name] || R.home; curRoute = R[name] ? name : 'home';
   const v = $('#view'); v.innerHTML = ''; v.className = 'view v-' + curRoute + ' s-' + (SEC_OF[curRoute] || 'lav'); window.scrollTo(0, 0);
@@ -322,10 +326,34 @@ function route() {
   const PARENT = { game: 'arena', daily: 'practice', review: 'practice', journal: 'progress', placement: 'practice', exam: 'sim', garden: 'progress', plan: 'progress', profile: 'home' };
   const tab = MAIN.includes(curRoute) ? curRoute : PARENT[curRoute] || 'learn';
   $$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.r === tab));
-  const back = !MAIN.includes(curRoute); v.classList.toggle('hasback', back);
-  try { const r = fn(v, ...args.map(decodeURIComponent)); if (r && r.then) r.catch(err => { console.error(err); v.innerHTML = `<div class="card note">${t('Bagian ini gagal dimuat. Coba buka lagi saat online.')}</div>`; }); } catch (e) { console.error(e); v.innerHTML = `<div class="card note">${t('Bagian ini gagal dimuat. Coba buka lagi saat online.')}</div>`; }
-  const bb = $('#backb'); if (bb) { bb.classList.toggle('on', back); bb.setAttribute('aria-label', t('Kembali')); if (!bb.firstChild) bb.innerHTML = IC.back; }
+  const back = !MAIN.includes(curRoute); setBar({ on: back, title: '', back: () => { if (history.length > 1 && VISITS > 1) history.back(); else go(tab); } }); VISITS++;
+  const fail = err => { console.error(err); v.innerHTML = `<div class="card note">${t('Bagian ini gagal dimuat. Coba buka lagi saat online.')}</div>`; };
+  try { const r = fn(v, ...args.map(decodeURIComponent)); if (r && r.then) r.catch(fail); } catch (e) { fail(e); }
+  barColor();
 }
+let VISITS = 0;
+/* ---------- bilah atas: tombol kembali di semua halaman bawah, tombol keluar di semua sesi ---------- */
+let barBack = null;
+function setBar(o) {
+  const tb = $('#topbar'); if (!tb) return; tb.className = (o.on ? 'on ' : '') + (o.sess ? 'sess' : ''); $('#view').classList.toggle('hasback', !!o.on);
+  const b = $('#backb'); b.innerHTML = o.sess ? IC.x : IC.back; b.setAttribute('aria-label', o.sess ? t('Akhiri sesi') : t('Kembali')); barBack = o.back; b.onclick = () => barBack && barBack();
+  $('#tbt').textContent = o.title || ''; $('#tbr').innerHTML = o.right || ''; onScrollBar();
+}
+const onScrollBar = () => { const tb = $('#topbar'); if (tb) tb.classList.toggle('solid', window.scrollY > 34); };
+window.addEventListener('scroll', onScrollBar, { passive: true });
+/* sesi layar penuh: menu bawah disembunyikan, selalu ada tombol X untuk berhenti.
+   o = { title, back, results(): fungsi lihat hasil bila sudah ada jawaban, answered(): jumlah terjawab, quit(): keluar langsung } */
+function enterSession(o) {
+  document.body.classList.add('insess'); const rid = RID;
+  const out = () => { leaveSession(); go(o.back || 'practice'); };
+  setBar({ on: 1, sess: 1, title: o.title, right: o.right, back: () => {
+    if (o.quit) return o.quit(); const n = o.answered ? o.answered() : 0;
+    const s = sheet(`<div class="exitbox">${tt({ size: 120, eyes: 'open', mouth: 'unsure', ears: 'fold', brows: 'up' })}<h2>${t('Akhiri sesi?')}</h2><p>${n ? t('Kamu sudah menjawab {n} soal. Jawabanmu tetap tersimpan.', { n }) : t('Kamu bisa kembali kapan saja.')}</p>
+      <button class="btn wide" data-stay>${t('Lanjutkan sesi')}</button>${n && o.results ? `<button class="btn soft wide" data-res>${t('Akhiri & lihat hasil')}</button>` : ''}<button class="btn ghost wide" data-out>${t('Keluar')}</button></div>`);
+    const q = k => $('.sheet ' + k); q('[data-stay]').onclick = closeSheet; q('[data-out]').onclick = () => { closeSheet(); if (rid === RID) out(); }; const r = q('[data-res]'); if (r) r.onclick = () => { closeSheet(); o.results(); };
+  } }); barColor();
+}
+function leaveSession() { document.body.classList.remove('insess'); }
 window.addEventListener('hashchange', route);
 /* header halaman dengan ilustrasi */
 /* warna tiap bagian: kartu, papan kepala, dan bar ikut warna ini */
@@ -333,4 +361,5 @@ const SEC_OF = { home: 'lav', learn: 'mint', track: 'orchid', lesson: 'lav', les
 function pageHead(title, sub, art, color) {
   const k = (String(color || '').match(/--(\w+)/) || [, 'lav'])[1].replace(/L$/, '');
   const v = $('#view'); if (v) { v.className = v.className.replace(/\bs-\w+/g, '').trim() + ' s-' + k; }
+  const tb = $('#tbt'); if (tb && !document.body.classList.contains('insess')) tb.innerHTML = title;
   return `<header class="phead s-${k}"><div class="phtx"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="phart">${art || ''}</div></header>`; }

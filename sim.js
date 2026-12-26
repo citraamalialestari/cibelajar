@@ -46,10 +46,10 @@ R.sim = v => need('txt').then(() => {
   const cur = LS.get('simcur', null); const ver = LS.get('simVer', CFG.hskVer || '3'); const hist = LS.get('simh', []);
   v.innerHTML = pageHead(t('Simulasi'), t('Latihan ujian dengan timer. Soal buatan sendiri; skor hanya perkiraan, bukan nilai resmi.'), tt({ size: 110, eyes: 'open', props: ['scroll'] }), 'var(--sky)') + `
    ${cur ? `<div class="card c-peach"><b>${t('Simulasi belum selesai')}</b><p class="small">HSK ${cur.lv} · ${cur.ver === '3' ? 'HSK 3.0' : 'HSK 2.0'} · ${t('Paket')} ${cur.p} · ${Object.keys(cur.ans).length}/${cur.qs.length} ${t('terjawab')}</p><div class="row"><button class="btn" data-res>${t('Lanjutkan')}</button><button class="btn ghost" data-drop>${t('Buang')}</button></div></div>` : ''}
-   <div class="row scroll" style="margin-top:10px">${[['3', 'HSK 3.0'], ['2', 'HSK 2.0']].map(([k, n]) => `<button class="chip ${ver === k ? 'on' : ''}" data-ver="${k}">${n}</button>`).join('')}</div>
-   ${[1, 2, 3].map(n => { const f = SIMFMT[ver][n]; const tot = f.sec.reduce((a, s) => a + s[1].reduce((b, p) => b + p[1], 0), 0); return `<div class="card" style="margin-top:12px"><div class="row"><h3 style="margin:0">HSK ${n}</h3><span class="sp"></span><span class="small">${tot} ${t('soal')} · ${f.min} ${t('menit')}</span></div>
+   <div class="seg3 two">${[['3', 'HSK 3.0'], ['2', 'HSK 2.0']].map(([k, n]) => `<button class="${ver === k ? 'on' : ''}" data-ver="${k}">${n}</button>`).join('')}</div>
+   ${[1, 2, 3].map(n => { const f = SIMFMT[ver][n]; const tot = f.sec.reduce((a, s) => a + s[1].reduce((b, p) => b + p[1], 0), 0); return `<div class="card simc s-${['', 'sakura', 'peach', 'lav'][n]}"><div class="simh">${scene(['', 'wave', 'reading', 'graduate'][n], 86)}<div><h2>HSK ${n}</h2><span class="small"><b>${tot}</b> ${t('soal')} · <b>${f.min}</b> ${t('menit')}</span></div></div>
      <p class="small">${f.sec.map(s => `${s[0]} ${s[1].reduce((b, p) => b + p[1], 0)}`).join(' · ')}${f.est ? ' · <i>' + t('susunan bagian perkiraan') + '</i>' : ''}${f.speak ? ' · ' + t('tes bicara terpisah (latih di halaman Berbicara)') : ''}</p>
-     <div class="row">${[1, 2, 3].map(p => { const h = hist.filter(x => x.lv === n && x.ver === ver && x.p === p).slice(-1)[0]; return `<button class="btn ${h ? 'soft' : ''}" data-go="${n}-${p}">${t('Paket')} ${p}${h ? ` · ${h.sc}/${h.max}` : ''}</button>`; }).join('')}</div></div>`; }).join('')}
+     <div class="g3b">${[1, 2, 3].map(p => { const h = hist.filter(x => x.lv === n && x.ver === ver && x.p === p).slice(-1)[0]; return `<button class="btn ${h ? 'soft' : ''}" data-go="${n}-${p}">${t('Paket')} ${p}${h ? `<small>${h.sc}/${h.max}</small>` : ''}</button>`; }).join('')}</div></div>`; }).join('')}
    <p class="tiny mute" style="margin-top:12px">${t('Struktur mengikuti informasi resmi yang dicek pada {d}. Lihat Hari ujian untuk detail dan tautan.', { d: HSK_CHECKED })}</p>`;
   $$('[data-ver]', v).forEach(b => b.onclick = () => { LS.set('simVer', b.dataset.ver); R.sim(v); });
   $$('[data-go]', v).forEach(b => b.onclick = () => { const [n, p] = b.dataset.go.split('-').map(Number); if (cur && !confirm(t('Simulasi yang belum selesai akan dibuang. Lanjut?'))) return; const st = { ver, lv: n, p, qs: buildPack(+ver, n, p), ans: {}, plays: {}, used: 0, i: 0 }; LS.set('simcur', st); go('exam'); });
@@ -59,11 +59,11 @@ R.sim = v => need('txt').then(() => {
 R.exam = v => need('txt').then(() => {
   const st = LS.get('simcur', null); if (!st) return go('sim');
   const fmt = SIMFMT[st.ver][st.lv]; const total = fmt.min * 60; const maxPlay = 2; let t0 = Date.now() - (st.used || 0) * 1000; let iv;
-  document.body.classList.add('insim'); document.body.classList.toggle('simPy', st.lv <= 2); document.body.classList.toggle('simNoPy', st.lv === 3);
+  document.body.classList.add('insim'); enterSession({ title: `HSK ${st.lv} · ${t('Paket')} ${st.p}`, quit: () => { save(); toast(t('Simulasi tersimpan. Lanjutkan kapan saja.')); go('sim'); } }); document.body.classList.toggle('simPy', st.lv <= 2); document.body.classList.toggle('simNoPy', st.lv === 3);
   const save = () => { st.used = (Date.now() - t0) / 1000; LS.set('simcur', st); };
   const show = () => {
     const q = st.qs[st.i]; const a = st.ans[st.i];
-    v.innerHTML = `<div class="timer"><span class="tl"></span></div><div class="notap" style="padding-top:48px">
+    v.innerHTML = `<div class="timer"><span class="tl"></span></div><div class="notap">
      <div class="qtag"><b>HSK ${st.lv} · ${st.ver === '3' ? '3.0' : '2.0'} · ${t('Paket')} ${st.p}</b><span>${q.sec} · ${t('Bagian')} ${q.part}</span></div>
      <div class="qbar"><i style="width:${Object.keys(st.ans).length / st.qs.length * 100}%"></i></div>
      <div class="qcard"><div class="qhead"><span>${st.i + 1} / ${st.qs.length}</span></div><div class="qins">${esc(q.ins)}</div>${q.body || ''}<div class="ansarea"></div></div>
@@ -93,9 +93,9 @@ R.exam = v => need('txt').then(() => {
     const passLine = st.ver === '2' ? (st.lv === 3 ? 180 : 120) : Math.round(max * .6); const pass = sc >= passLine;
     const h = LS.get('simh', []); h.push({ d: dkey(), lv: st.lv, ver: st.ver === '3' ? '3.0' : '2.0', p: st.p, sc, max, pass }); LS.set('simh', h.slice(-60)); addXP(Math.round(sc / 5)); markActive();
     const rev = st.qs.map((q, i) => ({ q, a: st.ans[i], ok: okOf(q, st.ans[i]) }));
-    LS.del('simcur');
+    LS.del('simcur'); leaveSession(); setBar({ on: 1, title: '', back: () => go('sim') });
     v.innerHTML = pageHead(t('Hasil simulasi'), `HSK ${st.lv} · ${st.ver === '3' ? 'HSK 3.0' : 'HSK 2.0'} · ${t('Paket')} ${st.p}`, scene(pass ? 'graduate' : 'reading', 110), pass ? 'var(--mint)' : 'var(--peach)') + `
-     <div class="cloudb" style="margin-top:22px">${names.map((n, i) => `<div><b>${scores[i]}</b><span>${n} /100</span></div>`).join('')}</div>
+     <div class="scrollb" style="margin-top:12px">${names.map((n, i) => `<div><b>${scores[i]}</b><span>${n} /100</span></div>`).join('')}</div>
      <div class="card" style="margin-top:16px"><h2>${sc} / ${max}</h2><p>${pass ? `<span class="v">${t('Perkiraan: lulus')}</span>` : `<span class="x">${t('Perkiraan: belum lulus')}</span>`} · ${t('batas perkiraan {n}', { n: passLine })}</p>
       <p class="tiny mute">${st.ver === '2' ? t('Batas lulus HSK 2.0: 120/200 (HSK 1–2), 180/300 (HSK 3).') : t('Batas lulus HSK 3.0 di sini adalah perkiraan 60%. Cek aturan resmi di Hari ujian.')} ${t('Ini bukan nilai resmi dan tidak menjamin kelulusan.')}</p></div>
      <div class="sec"><h2>${t('Yang perlu diulang')}</h2></div><div class="card">${Object.entries(wrongTy).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<p>${esc(t(PART_INS[k]))} · <b>${n}</b></p>`).join('') || `<p>${t('Sempurna! Tidak ada.')}</p>`}<div class="row"><a class="btn soft" href="#/review">${t('Lentera kesalahan')}</a><a class="btn ghost" href="#/sim">${t('Simulasi lain')}</a></div></div>

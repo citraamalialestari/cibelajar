@@ -122,19 +122,20 @@ function build(b) {
 const genQ = type => Object.assign(GEN[type](), { key: 'g:' + type, type, skill: SKILL[type], gen: 1 });
 /* ---------- sesi latihan ---------- */
 function runSession(v, o) {
-  const qs = o.qs.filter(Boolean); if (!qs.length) { v.innerHTML = `<div class="card note">${t('Belum ada soal untuk pilihan ini.')}</div>`; return; }
+  const qs = o.qs.filter(Boolean); if (!qs.length) { enterSession({ title: o.title, back: (o.again && o.again.back) || curRoute, quit: () => go((o.again && o.again.back) || 'practice') }); v.innerHTML = `<div class="card c-peach daycard">${scene('thinking', 90)}<p style="margin:0">${t('Belum ada soal untuk pilihan ini.')}</p></div>`; return; }
   let i = 0, right = 0, combo = 0, best = 0, xp = 0, answered = false; const t0 = Date.now(); const log = [];
-  v.innerHTML = `<div class="qwrap"></div>`; const wrap = $('.qwrap', v);
+  v.innerHTML = `<div class="qwrap"></div>`; const wrap = $('.qwrap', v); let ended = false;
+  enterSession({ title: '', back: (o.again && o.again.back) || curRoute, answered: () => log.length, results: () => finish(true), right: `<span class="sbar"><i></i></span><span class="scount" dir="ltr"></span><button class="qsfx ${CFG.sfx ? '' : 'off'}" type="button" data-sfx aria-label="${esc(t('Efek suara lembut'))}">${IC.vol}</button>` });
+  $('#tbr [data-sfx]').onclick = e => { CFG.sfx = !CFG.sfx; saveCfg(); e.currentTarget.classList.toggle('off', !CFG.sfx); if (CFG.sfx) sfx('tap'); toast(CFG.sfx ? t('Efek suara menyala') : t('Efek suara mati')); };
+  const prog = n => { const b = $('#tbr .sbar i'); if (b) b.style.width = n / qs.length * 100 + '%'; const c = $('#tbr .scount'); if (c) c.textContent = Math.min(i + 1, qs.length) + '/' + qs.length; };
   const show = () => {
     const q = qs[i]; answered = false;
     wrap.innerHTML = `<div class="qcard ${q.kind === 'listenT' ? 'listen' : ''}">
-      <div class="qhead"><span>${esc(o.title || t('Latihan'))}</span><span class="qmini">${tt({ size: 50, eyes: 'open', mouth: 'smile' })}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span dir="ltr">${i + 1} / ${qs.length}</span><button class="qsfx ${CFG.sfx ? '' : 'off'}" type="button" data-sfx aria-label="${esc(t('Efek suara lembut'))}">${IC.vol}</button></span></div>
-      <div class="qbar"><i style="width:${Math.max(0, i - 1) / qs.length * 100}%" data-w="${i / qs.length * 100}%"></i></div>
-      <div class="qtag">${q.lv ? lv(q.lv) : ''}<span>${esc(t(TYPE_NAME[q.type] || q.type))}</span>${q.gen ? `<span class="lv">${t('acak tanpa batas')}</span>` : ''}</div>
+      <div class="qhead"><span>${esc(o.title || t('Latihan'))}</span><span class="qmini">${tt({ size: 50, eyes: 'open', mouth: 'smile' })}</span></div>
+      <div class="qtag">${q.lv ? lv(q.lv) : ''}${t(TYPE_NAME[q.type] || q.type) === (o.title || '') ? '' : `<span>${esc(t(TYPE_NAME[q.type] || q.type))}</span>`}${q.gen ? `<span class="lv">${t('acak tanpa batas')}</span>` : ''}</div>
       <div class="qins">${esc(q.ins || '')}</div>${q.body || ''}
       <div class="ansarea"></div><div class="fb" aria-live="polite"></div></div>`;
-    const area = $('.ansarea', wrap); animBars(wrap);
-    $('[data-sfx]', wrap).onclick = e => { CFG.sfx = !CFG.sfx; saveCfg(); e.currentTarget.classList.toggle('off', !CFG.sfx); if (CFG.sfx) sfx('tap'); toast(CFG.sfx ? t('Efek suara lembut') + ' ✓' : t('Efek suara lembut') + ' ✕'); };
+    const area = $('.ansarea', wrap); prog(i);
     if (q.opts) { area.innerHTML = `<div class="opts ${q.c2 || q.opts.length === 2 ? 'c2' : ''}">${q.opts.map(x => `<button class="opt" data-v="${x.v}">${x.h}</button>`).join('')}</div>`; area.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (answered) return; const x = q.opts.find(y => y.v === b.dataset.v); mark(x.ok, b); }); }
     else if (q.tones) { area.innerHTML = `<div class="tq">${[1, 2, 3, 4].map(n => `<button data-t="${n}" aria-label="${t('nada')} ${n}">${toneSvg(n)}<span>${PY.add('a', n)} · ${n}</span></button>`).join('')}</div>`; area.querySelectorAll('.tq button').forEach(b => b.onclick = () => { if (answered) return; const ok = +b.dataset.t === q.tones; b.classList.add(ok ? 'ok' : 'no'); const rb = area.querySelector(`[data-t="${q.tones}"]`); if (!ok) rb.classList.add('ok', 'reveal2'); else b.classList.add('pick'); toneAnim($('.tone-svg', rb)); if (q.say) setTimeout(() => say(q.say), 300); mark(ok, ok ? b : null); }); }
     else if (q.order) { const picked = []; const draw2 = () => { area.innerHTML = `<div class="ans">${picked.map((x, j) => `<button class="seg" data-j="${j}">${esc(x)}</button>`).join('')}</div><div class="pool">${shuffleOnce(q).map((x, j) => picked.includes(x) && countIn(picked, x) >= countIn(q.order, x) ? '' : `<button class="seg" data-p="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn" data-chk ${picked.length === q.order.length ? '' : 'disabled'}>${t('Periksa')}</button><button class="btn ghost" data-clr>${t('Ulangi')}</button></div>`;
@@ -164,7 +165,7 @@ function runSession(v, o) {
     if (q.opts) wrap.querySelectorAll('.opt').forEach(b => { const x = q.opts.find(y => y.v === b.dataset.v); b.disabled = true; if (x.ok) b.classList.add('ok', ok ? 'pick' : 'reveal2'); else if (b === btn) b.classList.add('no'); });
     if (ok) { right++; combo++; best = Math.max(best, combo); const g = near ? 5 : 10 + Math.min(combo, 5); xp += g; sfx('ok'); } else { combo = 0; sfx('no'); }
     record(q, ok && !near);
-    log.push({ q, ok });
+    log.push({ q, ok }); prog(i + 1);
     $('.qmini', wrap).innerHTML = tt({ size: 50, eyes: ok ? (combo >= 3 ? 'star' : 'happy') : 'teary', mouth: ok ? 'laugh' : 'unsure', brows: ok ? '' : 'worried', ears: near ? 'fold' : ok ? 'perk' : 'droop', armL: ok ? 150 : 12, armR: ok ? 150 : 12, props: ok && combo >= 5 ? ['sparkles'] : [], cls: ok ? 'cheer' : 'wiggle' });
     if (ok) { sparkle(btn || $('.qmini', wrap), combo >= 5 ? 16 : 10); comboFx(combo); }
     const fb = $('.fb', wrap); const showAns = !ok || near;
@@ -175,16 +176,16 @@ function runSession(v, o) {
       ${showAns && ansTxt ? `<p>${t('Jawaban')}: ${ansTxt}</p>` : ''}<p>${esc(L(q.why))}</p>${ok ? '' : '</div></div>'}
       ${q.after && !q.order ? `<div class="exl">${zh(q.after, { cls: 'nopop' })}${sayB(q.after)}</div>` : ''}
       ${q.ev != null && q.txt ? `<div class="row"><button class="btn soft" data-ev>${IC.bulb} ${t('Tunjukkan bukti')}</button>${q.trans ? `<button class="btn ghost" data-trans>${t('Terjemahan')}</button>` : ''}</div><div class="transbox"></div>` : ''}
-      <div class="row" style="margin-top:10px"><button class="btn wide" data-next>${i + 1 < qs.length ? t('Lanjut') : t('Selesai')}</button></div>`;
+      <div class="nextrow"><button class="btn wide" data-next>${i + 1 < qs.length ? t('Lanjut') : t('Selesai')}</button></div>`;
     const evb = $('[data-ev]', fb); if (evb) evb.onclick = () => { const tx = $('.tx', wrap); if (tx) tx.hidden = false; $$('.ln', wrap).forEach(x => x.classList.toggle('hl', +x.dataset.ln === q.ev)); const ln = $(`.ln[data-ln="${q.ev}"]`, wrap); ln && ln.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
     const trb = $('[data-trans]', fb); if (trb) trb.onclick = () => { const tx = $('.tx', wrap); if (tx) tx.hidden = false; $('.transbox', fb).innerHTML = q.trans.map((x, j) => `<p class="small">${j + 1}. ${esc(L({ id: x[0], en: x[1] }))}</p>`).join(''); };
     $('[data-next]', fb).onclick = () => { i++; if (i < qs.length) { show(); window.scrollTo(0, 0); } else finish(); };
     fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
-  const finish = () => {
-    saveSeen(); addXP(xp); markActive();
-    const acc = right / qs.length; const res = { n: qs.length, c: right, xp, best, acc, sec: (Date.now() - t0) / 1000, log };
-    if (o.onDone) o.onDone(res);
+  const finish = partial => {
+    if (ended) return; ended = true; saveSeen(); addXP(xp); markActive(); const total = partial ? Math.max(1, log.length) : qs.length;
+    const acc = right / total; const res = { partial: !!partial, n: total, c: right, xp, best, acc, sec: (Date.now() - t0) / 1000, log };
+    if (o.onDone && !partial) o.onDone(res);
     celebrate(res, o.again);
   };
   show();

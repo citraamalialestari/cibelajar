@@ -1,25 +1,26 @@
 'use strict';
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 /* Mandarin Cifocus · Latihan, Progres, Tamanku, rencana, tes penempatan, Profil, cadangan */
 /* ---------- LATIHAN ---------- */
 const PRAC = [
-  ['mix', 'Campuran', 'var(--lav)', 'fox', b => true], ['vocab', 'Kosakata', 'var(--mint)', 'goat', b => ['pic', 'mean', 'rev', 'mw'].includes(b.type)], ['listen', '听力', 'var(--sky)', 'mouse', b => ['listen', 'lmean', 'listenT'].includes(b.type)],
-  ['read', '阅读', 'var(--peach)', 'redpanda', b => ['read', 'tf', 'qa'].includes(b.type)], ['write', '书写', 'var(--sakura)', 'silkworm', b => ['order', 'write'].includes(b.type)], ['tone', 'Nada', 'var(--sky)', 'frog', b => b.type === 'tone'],
-  ['pinyin', 'Pinyin', 'var(--mint)', 'butterfly', b => ['hz2py', 'py2hz', 'dict'].includes(b.type)], ['grammar', 'Tata bahasa', 'var(--lav)', 'cat', b => ['fill', 'err', 'mw'].includes(b.type)]
+  ['mix', 'Campuran', 'var(--lav)', 'fox', b => true], ['vocab', 'Kosakata', 'var(--aqua)', 'goat', b => ['pic', 'mean', 'rev', 'mw'].includes(b.type)], ['listen', '听力', 'var(--sky)', 'mouse', b => ['listen', 'lmean', 'listenT'].includes(b.type)],
+  ['read', '阅读', 'var(--mint)', 'redpanda', b => ['read', 'tf', 'qa'].includes(b.type)], ['write', '书写', 'var(--peach)', 'silkworm', b => ['order', 'write'].includes(b.type)], ['tone', 'Nada', 'var(--sakura)', 'frog', b => b.type === 'tone'],
+  ['pinyin', 'Pinyin', 'var(--sakura)', 'butterfly', b => ['hz2py', 'py2hz', 'dict'].includes(b.type)], ['grammar', 'Tata bahasa', 'var(--orchid)', 'cat', b => ['fill', 'err', 'mw'].includes(b.type)]
 ];
 R.practice = v => {
   const lvS = LS.get('pracLv', +CFG.target || 1); const lanN = Object.values(LS.get('lan', {})).filter(x => !x.lit).length;
   v.innerHTML = pageHead(t('Latihan'), t('Bank {n} soal. Soal tidak berulang sampai semuanya keluar.', { n: bankCount().toLocaleString(locale()) }), tt({ size: 110, eyes: 'happy', props: ['headband'] }), 'var(--sakura)') + `
-  <div class="row scroll">${[1, 2, 3].map(n => `<button class="chip ${n === lvS ? 'on' : ''}" data-lv="${n}">${t('Sampai')} HSK ${n}</button>`).join('')}</div>
-  <div class="grid" style="margin-top:12px">${PRAC.map(p => `<button class="tile" style="--tc:${p[2]}" data-p="${p[0]}"><b>${esc(t(p[1]))}</b><span>${t('10 soal')}</span>${friend(p[3], 52)}</button>`).join('')}</div>
-  <div class="grid" style="margin-top:12px">
-   <a class="card c-peach" href="#/review" style="text-decoration:none;color:inherit"><h3>${t('Lentera kesalahan')}</h3><p class="small">${t('{n} lentera belum menyala', { n: lanN })}</p></a>
-   <a class="card c-lav" href="#/daily" style="text-decoration:none;color:inherit"><h3>${t('Tantangan harian')}</h3><p class="small">${LS.get('dailyDone', '') === dkey() ? t('Sudah selesai hari ini') : t('10 soal, sama untuk hari ini')}</p></a>
-   <a class="card c-mint" href="#/placement" style="text-decoration:none;color:inherit"><h3>${t('Tes penempatan')}</h3><p class="small">${t('±30 soal untuk menentukan level')}</p></a>
-  </div>
-  <div class="sec"><h2>${t('Generator tanpa batas')}</h2></div>
-  <div class="row">${['num', 'money', 'time', 'date', 'phone', 'tonegen'].map(k => `<button class="chip" data-g="${k}">${esc(t(TYPE_NAME[k]))}</button>`).join('')}</div>
-  <div class="sec"><h2>${t('Pilih jenis soal')}</h2></div>
-  <div class="row">${WTYPES.concat(['err', 'read', 'listenT']).map(k => `<button class="chip" data-ty="${k}">${esc(t(TYPE_NAME[k]))}</button>`).join('')}</div>`;
+  <div class="seg3" role="group" aria-label="${esc(t('Tingkat soal'))}">${[1, 2, 3].map(n => `<button class="${n === lvS ? 'on' : ''}" data-lv="${n}" aria-pressed="${n === lvS}">${n > 1 ? `HSK 1–${n}` : 'HSK 1'}</button>`).join('')}</div>
+  <a class="nextcard s-lav" href="#/daily">${scene(LS.get('dailyDone', '') === dkey() ? 'medal' : 'fight', 96)}<span class="nct"><small>${LS.get('dailyDone', '') === dkey() ? t('Sudah selesai hari ini') : t('10 soal, sama untuk hari ini')}</small><b>${t('Tantangan harian')}</b><span class="btn">${IC.play} ${t('Mulai')}</span></span></a>
+  <div class="sec s-sakura"><h2>${t('Latih keterampilan')}</h2></div>
+  <div class="grid">${PRAC.map(p => { const st = ST.sk[p[0]]; return `<button class="tile big" style="--tc:${p[2]};--td:${p[2].replace(')', 'D)')}" data-p="${p[0]}"><b>${esc(t(p[1]))}</b><span>${st && st.n ? t('akurasi') + ' ' + Math.round(st.c / st.n * 100) + '%' : t('10 soal')}</span><span class="bar"><i data-w="${st && st.n ? st.c / st.n * 100 : 0}%"></i></span>${friend(p[3], 62)}</button>`; }).join('')}</div>
+  <a class="nextcard s-peach" style="margin-top:18px" href="#/review">${scene('lantern', 92)}<span class="nct"><small>${t('{n} lentera belum menyala', { n: lanN })}</small><b>${t('Lentera kesalahan')}</b></span></a>
+  <div class="sec s-sky"><h2>${t('Tanpa batas')}</h2></div>
+  <div class="minis">${[['num', '一二三', 'sky'], ['money', '块 毛', 'mint'], ['time', '点 分', 'lav'], ['date', '月 号', 'peach'], ['phone', '电话', 'aqua'], ['tonegen', 'ā á ǎ à', 'sakura']].map(([k, z, c]) => `<button class="mini s-${c}" data-g="${k}"><span class="zh" lang="zh-Hans">${z}</span><b>${esc(t(TYPE_NAME[k]))}</b></button>`).join('')}</div>
+  <div class="sec s-orchid"><h2>${t('Pilih jenis soal')}</h2></div>
+  <div class="tys">${WTYPES.concat(['err', 'read', 'listenT']).map(k => `<button class="ty s-${{ vocab: 'aqua', listen: 'sky', tone: 'sakura', pinyin: 'sakura', read: 'mint', grammar: 'orchid', write: 'peach', hanzi: 'lav' }[SKILL[k]]}" data-ty="${k}"><i>${{ vocab: IC.card, listen: IC.vol, tone: IC.mic, pinyin: IC.mic, read: IC.learn, grammar: IC.bulb, write: IC.pen, hanzi: IC.pen }[SKILL[k]]}</i>${esc(t(TYPE_NAME[k]))}</button>`).join('')}</div>
+  <a class="nextcard s-mint" style="margin-top:20px" href="#/placement">${scene('detective', 92)}<span class="nct"><small>${t('±30 soal untuk menentukan level')}</small><b>${t('Tes penempatan')}</b></span></a>`;
+  animBars(v);
   $$('[data-lv]', v).forEach(b => b.onclick = () => { LS.set('pracLv', +b.dataset.lv); R.practice(v); });
   const start = (title, f) => need('txt').then(() => { BANK = null; runSession(v, { title, qs: draw(10, b => b.lv <= lvS && f(b)), again: { fn: () => start(title, f), back: 'practice' } }); });
   $$('[data-p]', v).forEach(b => b.onclick = () => { const p = PRAC.find(x => x[0] === b.dataset.p); start(t(p[1]), p[4]); });
@@ -64,8 +65,8 @@ R.progress = v => {
   for (let i = 0; i < 84; i++) { const x = new Date(start); x.setDate(start.getDate() + i); const k = dkey(x); const n = (ST.day[k] || {}).n || 0; heat.push(`<i class="${n ? 'l' + Math.min(4, 1 + (n / 15 | 0)) : ''}" title="${k}: ${n}"></i>`); }
   const last14 = Array.from({ length: 14 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 13 + i); return (ST.day[dkey(x)] || {}).xp || 0; }); const mx = Math.max(10, ...last14);
   v.innerHTML = pageHead(t('Progres'), t('Level {l} · {x} XP', { l: level(ST.xp), x: ST.xp }), moon(Math.min(1, days.size / 30) || .04, 100), 'var(--sky)') + `
-  <div class="cloudb" style="margin-top:22px"><div><b>${pct(ST)}%</b><span>${t('akurasi')}</span></div><div><b>${ST.n}</b><span>${t('soal')}</span></div><div><b>${chars.length}</b><span>${t('aksara dikuasai')}</span></div></div>
-  <div class="grid" style="margin-top:16px"><a class="tile" href="#/garden" style="--tc:var(--mint)"><b>${t('Tamanku')}</b><span>${t('bambu, teratai, bulan, lentera')}</span>${friend('frog', 50)}</a><a class="tile" href="#/plan" style="--tc:var(--lav)"><b>${t('Rencana belajar')}</b><span>${CFG.weeks} ${t('minggu')}</span>${friend('turtle', 50)}</a><a class="tile" href="#/journal" style="--tc:var(--peach)"><b>${t('Jurnal kesalahan')}</b><span>${Object.keys(LS.get('lan', {})).length}</span>${friend('hedgehog', 50)}</a></div>
+  <div class="scrollb" style="margin-top:12px"><div><b>${pct(ST)}%</b><span>${t('akurasi')}</span></div><div><b>${ST.n}</b><span>${t('soal')}</span></div><div><b>${chars.length}</b><span>${t('aksara dikuasai')}</span></div></div>
+  <div class="grid odd" style="margin-top:24px"><a class="tile" href="#/garden" style="--tc:var(--mint)"><b>${t('Tamanku')}</b><span>${t('bambu, teratai, bulan, lentera')}</span>${friend('frog', 50)}</a><a class="tile" href="#/plan" style="--tc:var(--lav)"><b>${t('Rencana belajar')}</b><span>${CFG.weeks} ${t('minggu')}</span>${friend('turtle', 50)}</a><a class="tile" href="#/journal" style="--tc:var(--peach)"><b>${t('Jurnal kesalahan')}</b><span>${Object.keys(LS.get('lan', {})).length}</span>${friend('hedgehog', 50)}</a></div>
   <div class="sec"><h2>${t('Akurasi per keterampilan')}</h2></div>
   <div class="card bars">${Object.keys(SKILL_NAME).map(k => `<div class="r"><span>${esc(t(SKILL_NAME[k]))}</span><span class="t"><i style="width:${pct(ST.sk[k])}%"></i></span><span>${ST.sk[k] ? pct(ST.sk[k]) + '%' : '–'}</span></div>`).join('')}</div>
   <div class="sec"><h2>${t('Akurasi per nada')}</h2></div>
@@ -90,20 +91,18 @@ function restore(f) { if (!f) return; const r = new FileReader(); r.onload = () 
 /* ---------- TAMANKU ---------- */
 R.garden = v => {
   const bamboo = Math.min(28, ST.n / 25 | 0), lotus = Math.min(24, Object.keys(lesDone()).length), days = LS.get('days', []).length, lan = Object.values(LS.get('lan', {})); const got = badgesGot();
-  const W2 = 400, H2 = 260; const night = document.documentElement.dataset.theme === 'dark';
-  let s = `<rect width="${W2}" height="${H2}" fill="${night ? '#2A2657' : '#E4F1FD'}"/><rect y="96" width="${W2}" height="164" fill="${night ? '#3A3474' : '#EFE9FD'}"/>`;
-  s += `<path d="M0 140 Q80 104 160 132 Q240 100 320 128 Q370 112 400 120 V260 H0Z" fill="${night ? '#4A4392' : '#D8CCF7'}"/><path d="M0 182 Q100 166 200 178 Q300 164 400 176 V260 H0Z" fill="${night ? '#3F6E79' : '#BDE8D2'}"/>`;
-  s += `<g transform="translate(296 12) scale(1.6)">${moon(Math.max(.06, Math.min(1, days / 30)), 52).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
-  s += `<g class="drift1"><path transform="translate(40 30) scale(.8)" d="M0 22 q0 -13 15 -13 q4 -11 18 -9 q9 -9 22 0 q15 -2 15 13 q11 2 9 11 h-74 q-8 0 -5 -2z" fill="#fff" opacity="${night ? .3 : .95}"/></g>`;
-  for (let i = 0; i < Math.max(1, bamboo); i++) { const x = 14 + (i % 14) * 11 + (i >= 14 ? 6 : 0), h = bamboo ? 56 + (i * 37 % 54) : 18; s += `<g class="sway ${i % 2 ? 'b' : ''}"><path d="M${x} 196 V${196 - h}" stroke="#72C3A0" stroke-width="6" stroke-linecap="round"/><path d="M${x} ${196 - h + 12} q10 -7 15 -1 q-8 4 -15 1z" fill="#86D2B0"/></g>`; }
-  s += `<ellipse cx="270" cy="224" rx="124" ry="28" fill="${night ? '#5A6FB5' : '#AFD3F7'}"/><ellipse cx="270" cy="222" rx="104" ry="18" fill="${night ? '#7487C8' : '#CFE4FA'}" opacity=".7"/><g class="koi"><path d="M190 228 q10 -7 22 0 q-10 7 -22 0z" fill="#fff" stroke="#3F3866" stroke-width="1.4"/><path d="M212 228 l7 -5 v10z" fill="#F9C3AE" stroke="#3F3866" stroke-width="1.2"/></g>`;
-  for (let i = 0; i < lotus; i++) { const x = 176 + (i % 8) * 25, y = 212 + (i / 8 | 0) * 11; s += `<ellipse cx="${x}" cy="${y + 5}" rx="10" ry="4" fill="#86D2B0"/><path d="M${x} ${y + 3} q-5 -8 0 -12 q5 4 0 12z M${x} ${y + 3} q-9 -1 -9 -8 q8 0 9 8z M${x} ${y + 3} q9 -1 9 -8 q-8 0 -9 8z" fill="#F5B5CB" stroke="#3F3866" stroke-width="1"/>`; }
-  if (!lotus) s += `<ellipse cx="270" cy="226" rx="12" ry="4.5" fill="#86D2B0"/>`;
-  lan.slice(0, 12).forEach((x, i) => { s += `<g transform="translate(${20 + i * 30} 4) scale(.6)">${lanternSvg(x.lit).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`; });
+  const night = document.documentElement.dataset.theme === 'dark', tod = night ? 'malam' : timeOfDay() === 'malam' ? 'siang' : timeOfDay();
+  let s = `<rect width="400" height="430" fill="${WC('s1')}"/><path d="M0 96 Q100 74 200 98 T400 92 V430 H0Z" fill="${WC('s2')}"/><path d="M0 150 Q110 128 210 154 T400 146 V430 H0Z" fill="${WC('s3')}"/>` + wMoon(322, 96, 36, days / 30) + wCloud(30, 74, .8, 'drift1') + wCloud(180, 108, .55, 'drift2');
+  s += `<path d="M-10 236 Q40 150 82 196 Q130 132 184 200 Q236 146 280 204 Q330 158 410 226 V430 H-10Z" fill="${WC('far1')}"/><path d="M-10 246 Q60 206 130 232 Q220 198 300 230 Q350 214 410 236 V430 H-10Z" fill="${WC('far2')}"/>` + (got.length >= 3 ? wPagoda(214, 250, .8) : '');
+  s += `<path d="M-10 252 Q100 232 200 248 Q310 236 410 250 V430 H-10Z" fill="${WC('ground')}"/><path d="M-10 322 Q100 300 200 316 Q310 300 410 320 V430 H-10Z" fill="${WC('ground2')}"/>` + wTree(366, 300, .8) + (lotus >= 5 ? wTree(300, 278, .5, 'b') : '');
+  for (let i = 0; i < Math.max(1, bamboo); i++) s += wBamboo(16 + (i % 14) * 13, 312 + (i % 3) * 8 + (i >= 14 ? 14 : 0), bamboo ? 74 + (i * 37 % 60) : 34, i % 2 ? 'b' : '', 7);
+  s += `<ellipse cx="236" cy="374" rx="178" ry="50" fill="${WC('water')}"/><ellipse cx="236" cy="370" rx="152" ry="36" fill="${WC('water2')}" opacity=".7"/>` + wKoi(150, 372, '#F9C3AE') + wKoi(230, 398, '#F5B5CB', 'b');
+  for (let i = 0; i < Math.max(1, lotus); i++) s += wLotus(120 + (i % 7) * 40 + (Math.floor(i / 7) % 2) * 18, 350 + Math.floor(i / 7) * 17, .62, i < lotus);
+  if (lan.length) s += `<path d="M-4 26 Q100 62 200 34 T404 24" fill="none" stroke="${WL}" stroke-width="2.4"/>`; lan.slice(0, 8).forEach((x, i) => { s += wLantern(28 + i * 49, 36 + Math.sin(i * 1.1) * 9, 'g' + i, .56, i % 2 ? 'b' : '').replace('class="swing', `class="${x.lit ? 'lit ' : 'dim '}swing`); });
+  got.slice(0, 6).forEach((b, i) => { s += `<g transform="translate(${152 + i * 44} ${i % 2 ? 318 : 304}) scale(.8)">${friendG(b[3])}</g>`; });
   v.innerHTML = pageHead(t('Tamanku'), t('Tamanmu tumbuh dari setiap usaha kecil.'), tt({ size: 100, eyes: 'happy', props: ['plum'] }), 'var(--mint)') + `
-   <div class="hero" style="margin:0;height:auto;min-height:0;border-radius:28px"><svg class="garden" style="position:static;height:auto" viewBox="0 0 ${W2} ${H2}" width="100%" role="img" aria-label="${esc(t('Tamanku'))}">${s}</svg></div>
-   <div class="row" style="margin-top:8px">${got.map(b => friend(b[3], 54)).join('')}</div>
-   <div class="card" style="margin-top:12px"><p>${t('{n} bambu dari soal yang dijawab (1 per 25 soal)', { n: bamboo })}</p><p>${t('{n} teratai dari pelajaran yang selesai', { n: lotus })}</p><p>${t('Bulan terisi dari {n} hari belajar', { n: days })}</p><p>${t('{n} teman hewan dari lencana', { n: got.length })}</p><p>${t('{a} lentera, {b} sudah menyala', { a: lan.length, b: lan.filter(x => x.lit).length })}</p></div>`;
+   <div class="gbox w-${tod}"><svg class="garden rsvg2" viewBox="0 0 400 430" width="100%" role="img" aria-label="${esc(t('Tamanku'))}">${s}</svg></div>
+   <div class="minis" style="margin-top:18px">${[[bamboo, t('bambu'), 'mint', t('1 per 25 soal')], [lotus, t('teratai'), 'sakura', t('1 per pelajaran')], [days, t('hari di bulan'), 'lav', t('penuh di 30 hari')], [lan.length, t('lentera'), 'peach', t('{n} menyala', { n: lan.filter(x => x.lit).length })], [got.length, t('teman hewan'), 'sky', t('dari lencana')], [ST.xp, 'XP', 'aqua', 'Level ' + level(ST.xp)]].map(x => `<div class="mini s-${x[2]}"><span class="zh">${x[0]}</span><b>${x[1]}</b><small>${x[3]}</small></div>`).join('')}</div><div></div>`;
 };
 
 /* ---------- RENCANA BELAJAR ---------- */
@@ -155,7 +154,7 @@ R.profile = v => {
    <div class="row">${AVATARS.map(a => `<button class="avbtn" data-av="${a}" aria-label="${esc(a)}" style="width:58px;height:58px;border-radius:50%;background:var(--card);border:3px solid ${CFG.avatar === a && !ph ? 'var(--acc)' : 'var(--line)'};overflow:hidden;display:grid;place-items:center">${a === 'rabbit' ? ttHead(50) : a.startsWith('tt-') ? tt(Object.assign({}, SCN[a.slice(3)], { size: 50, vb: '-6 -44 212 212' })) : `<svg viewBox="-10 -8 140 120" width="48" height="42">${F[a]}</svg>`}</button>`).join('')}</div></div>
   <div class="card" style="margin-top:12px"><h3>${t('Belajar')}</h3>
    <label>${t('Target HSK')}${sel('target', [[1, 'HSK 1'], [2, 'HSK 2'], [3, 'HSK 3']])}</label>
-   <label>${t('Tanggal ujian')}<input type="date" data-c="examDate" value="${esc(CFG.examDate)}"></label>
+   <label>${t('Tanggal ujian')}<span class="datef"><span class="dv ${CFG.examDate ? '' : 'mute'}">${CFG.examDate ? esc(fmtDate(CFG.examDate)) : t('Pilih tanggal')}</span>${IC.cal}<input type="date" data-c="examDate" value="${esc(CFG.examDate)}" aria-label="${esc(t('Tanggal ujian'))}"></span></label>
    <label>${t('Target XP harian')}${sel('xpGoal', [[30, '30'], [50, '50'], [100, '100'], [200, '200']])}</label>
    <label>${t('Format HSK')}${sel('hskVer', [['3', 'HSK 3.0 (' + t('berlaku sejak 13 Des 2026') + ')'], ['2', 'HSK 2.0 (' + t('format lama') + ')']])}</label></div>
   <div class="card" style="margin-top:12px"><h3>${t('Tampilan')}</h3>
@@ -175,7 +174,8 @@ R.profile = v => {
   <div class="card" style="margin-top:12px"><h3>${t('Data')}</h3><div class="row"><button class="btn" data-bk>${t('Unduh cadangan')}</button><label class="btn ghost">${t('Pulihkan dari file')}<input type="file" accept=".json,application/json" hidden data-rs></label></div>
    <p class="small" style="margin-top:10px">${t('Tombol di bawah hanya menghapus data aplikasi ini (awalan mcf_). Aplikasi lain di alamat yang sama tidak tersentuh.')}</p><button class="btn ghost" data-del style="color:var(--no)">${t('Hapus data aplikasi ini')}</button></div>
   <p class="tiny mute" style="margin-top:14px">${t('Mandarin Cifocus tidak berafiliasi dengan penyelenggara HSK. Tanpa akun, tanpa pelacak; semua data tetap di perangkatmu.')}</p>`;
-  $$('[data-c]', v).forEach(i => i.onchange = () => { const k = i.dataset.c; CFG[k] = ['target', 'xpGoal'].includes(k) ? +i.value : i.value; saveCfg(); applyCfg(); if (['lang', 'py', 'theme'].includes(k)) { needUI().then(() => { buildTabs(); R.profile(v); }); } });
+  const df = $('.datef input', v); df.onclick = () => { try { df.showPicker && df.showPicker(); } catch (e) {} };
+  $$('[data-c]', v).forEach(i => i.onchange = () => { const k = i.dataset.c; CFG[k] = ['target', 'xpGoal'].includes(k) ? +i.value : i.value; saveCfg(); applyCfg(); if (k === 'examDate') { const dv = $('.datef .dv', v); dv.textContent = i.value ? fmtDate(i.value) : t('Pilih tanggal'); dv.classList.toggle('mute', !i.value); } if (['lang', 'py', 'theme'].includes(k)) { needUI().then(() => { buildTabs(); R.profile(v); }); } });
   $$('[data-b]', v).forEach(i => i.onchange = () => { CFG[i.dataset.b] = i.checked; saveCfg(); applyCfg(); if (i.dataset.b === 'ambient') ambient(i.checked); if (i.dataset.b === 'tone' || i.dataset.b === 'trad') R.profile(v); });
   $$('[data-av]', v).forEach(b => b.onclick = () => { CFG.avatar = b.dataset.av; LS.del('photo'); saveCfg(); R.profile(v); });
   $('[data-ph]', v).onchange = e => cropPhoto(e.target.files[0], () => R.profile(v));

@@ -11,8 +11,6 @@ const lesById = id => D.LES.find(l => l.id === id);
 const lesDone = () => LS.get('les', {});
 function markLesson(id) { const d = lesDone(); if (!d[id]) { d[id] = dkey(); LS.set('les', d); today().les++; saveST(); addXP(20); } }
 const nextLesson = () => { const d = lesDone(); const lv = +CFG.target || 1; return lesAll().filter(l => l.lv <= lv).find(l => !d[l.id]) || lesAll().find(l => !d[l.id]) || lesAll()[0]; };
-const greet = () => ({ pagi: 'Selamat pagi', siang: 'Selamat siang', sore: 'Selamat sore', malam: 'Selamat malam' })[timeOfDay()];
-const greetZh = () => ({ pagi: ['早上好', 'zǎoshang hǎo'], siang: ['中午好', 'zhōngwǔ hǎo'], sore: ['下午好', 'xiàwǔ hǎo'], malam: ['晚上好', 'wǎnshang hǎo'] })[timeOfDay()];
 function avatarHtml(size = 54) { const ph = LS.get('photo', ''); if (ph) return `<img src="${ph}" alt="">`; const a = CFG.avatar || 'rabbit'; return a === 'rabbit' ? ttHead(size) : a.startsWith('tt-') ? tt(Object.assign({}, SCN[a.slice(3)] || {}, { size, vb: '-6 -44 212 212' })) : `<svg viewBox="-10 -8 140 120" aria-hidden="true">${F[a] || F.turtle}</svg>`; }
 const TIPS = [
   ['Ucapkan keras-keras. Mulut perlu latihan seperti otot.', 'Say it out loud. Your mouth needs practice like a muscle.'],
@@ -36,20 +34,19 @@ function charOfDay() { const pool = W.filter(w => ONE(w) && w.lv <= (+CFG.target
 
 /* ---------- BERANDA ---------- */
 R.home = v => {
-  const tod = timeOfDay(); const nm = CFG.name ? ', ' + esc(CFG.name) : ''; const g = greetZh();
+  const tod = timeOfDay(); const nm = CFG.name ? ', ' + esc(CFG.name) : ''; const g = greetCn();
   const tip = pick(TIPS); const nl = nextLesson(); const cw = charOfDay(); const ms = todayMissions(); const d = today();
   const stDone = Object.keys(LS.get('storyStars', {})).length; const nextStory = D.STORY ? (D.STORY.find(s => !LS.get('storyStars', {})[s.id]) || D.STORY[0]) : null;
   const plan = planToday(); const tgt = lesAll().filter(l => l.lv <= (+CFG.target || 1)); const frac = tgt.filter(l => lesDone()[l.id]).length / Math.max(1, tgt.length);
+  const goal = +CFG.xpGoal || 50; const nm2 = (CFG.name || '').trim();
   v.innerHTML = `
-  <section class="hero ${tod === 'malam' ? 'night' : ''}">${gardenLive(tod, frac)}
+  <section class="hero w-${tod}">${world({ gx: 276, moon: [300, 372, 25], frac, vb: '0 262 400 440', rw: 142, rabbit: tt({ size: 142, eyes: tod === 'malam' ? 'closed' : 'happy', mouth: 'smile', armR: 150, props: tod === 'malam' ? ['nightcap'] : [] }) })}
     <a class="avatar" href="#/profile" aria-label="${esc(t('Profil'))}">${avatarHtml()}</a>
-    <div class="hgreet"><h1>${t(greet())}${nm}!</h1><div class="hsub">${hz(g[0], g[1])}</div></div>
-    <div class="hbubble">${esc(L({ id: tip[0], en: tip[1] }))}</div>
-    <button class="htt" type="button" aria-label="Tuantuan">${tt({ size: 140, eyes: tod === 'malam' ? 'closed' : 'happy', mouth: 'smile', armR: 140, props: tod === 'malam' ? ['nightcap'] : [] })}</button>
-    <span class="hint">${t('Ketuk Tuantuan, lentera, dan kolam')}</span>
+    <div class="hgreet"><h1 lang="zh-Hans">${hz(g[0], g[1])}${nm2 ? `<span class="zh">，</span><span class="nm">${esc(nm2)}！</span>` : '<span class="zh">！</span>'}</h1><div class="hsub">${t('Hari ini')} <b>${d.xp || 0}/${goal} XP</b></div></div>
+    <button class="hbubble" type="button">${esc(L({ id: tip[0], en: tip[1] }))}</button>
   </section>
-  <div class="cloudb"><div>${friend('fox', 34).replace('class="fr', 'class="ico fr')}<b data-cu="${streak()}">0</b><span>${t('hari beruntun')}</span></div><div>${friend('koi', 34).replace('class="fr', 'class="ico fr')}<b data-cu="${d.n}">0</b><span>${t('soal hari ini')}</span></div><div>${moon(frac, 30).replace('class="moonph"', 'class="ico moonph"')}<b>HSK ${CFG.target || 1}</b><span>${t('target')}</span></div></div>
-  <a class="btn pink wide" style="margin-top:10px" href="#/lesson/${nl.id}">${IC.play} ${t('Lanjut belajar')}: ${esc(L({ id: nl.t[0], en: nl.t[1] }))}</a>
+  <div class="scrollb"><div><b data-cu="${streak()}">0</b><span>${t('hari beruntun')}</span></div><div><b data-cu="${d.n}">0</b><span>${t('soal hari ini')}</span></div><div><b>HSK ${CFG.target || 1}</b><span>${t('target')}</span></div></div>
+  <a class="nextcard s-${TRK[nl.tr].c.match(/--(\w+)/)[1]}" href="#/lesson/${nl.id}"><span class="ncz zh" lang="zh-Hans">${esc([...nl.z][0])}</span><span class="nct"><small>${t('Lanjut belajar')} · HSK ${nl.lv}</small><b>${esc(L({ id: nl.t[0], en: nl.t[1] }))}</b><span class="btn pink">${IC.play} ${t('Buka')}</span></span>${friend(nl.fr, 92)}</a>
   <div class="sec s-sakura"><h2>${t('Misi hari ini')}</h2></div>
   ${ms.map(m => { const val = Math.min(m.goal, missionVal(m)); return `<a class="mission ${val >= m.goal ? 'done' : ''}" href="${m.r}">${friend(m.fr, 52)}<div><b>${esc(t(m.t, { g: m.goal }))}</b><div class="bar ${val >= m.goal ? 'ok' : ''}"><i data-w="${val / m.goal * 100}%"></i></div></div><span class="small"><b>${val >= m.goal ? IC.check.replace('<svg', '<svg width="24" height="24"') : `${val}/${m.goal}`}</b></span></a>`; }).join('')}
   <div class="sec s-lav"><h2>${t('Aksara hari ini')}</h2></div>
@@ -68,32 +65,27 @@ R.home = v => {
 
 /* ---------- BELAJAR ---------- */
 R.learn = (v, lvSel) => {
-  const L1 = +(lvSel || LS.get('learnLv', CFG.target || 1)); LS.set('learnLv', L1);
-  const d = lesDone(); const list = lesAll().filter(l => l.lv === L1);
-  const nd = list.filter(l => d[l.id]).length;
-  v.innerHTML = pageHead(t('Belajar'), t('Jalan setapak taman bulan. Selesaikan satu batu loncatan setiap hari.'), tt({ size: 110, eyes: 'happy', props: ['book'] }), 'var(--mint)') +
-  `<div class="row scroll" role="tablist">${[1, 2, 3].map(n => `<a class="chip ${n === L1 ? 'on' : ''}" href="#/learn/${n}" role="tab" aria-selected="${n === L1}">HSK ${n}</a>`).join('')}<span class="sp"></span>${moon((nd / Math.max(1, list.length)) * (L1 / 3), 40)}</div>
-  <p class="small mute">${t('{n} dari {m} pelajaran selesai', { n: nd, m: list.length })}</p>
-  ${pathMap(list, d)}
-  <div class="sec"><h2>${t('Semua bagian')}</h2></div>
-  <div class="grid">${[
-    ['#/pinyin', 'Pinyin & nada', '拼音', 'var(--sakura)', 'frog'], ['#/hanzi', 'Aksara & goresan', '汉字', 'var(--lav)', 'dragon'], ['#/listen', '听力', 'tīnglì', 'var(--sky)', 'mouse'],
-    ['#/read', '阅读', 'yuèdú', 'var(--mint)', 'redpanda'], ['#/write', '书写', 'shūxiě', 'var(--peach)', 'silkworm'], ['#/speak', 'Berbicara', '口语', 'var(--sakura)', 'monkey'],
-    ['#/vocab', 'Kosakata', '词汇', 'var(--mint)', 'goat'], ['#/track/h1', 'Tata bahasa', '语法', 'var(--orchid)', 'cat'], ['#/track/bd', 'Budaya', '文化', 'var(--peach)', 'koi'],
-    ['#/examday', 'Hari ujian', '考试', 'var(--aqua)', 'turtle'], ['#/story', 'Perjalanan Tuantuan', '故事', 'var(--lav)', 'butterfly'], ['#/lab', 'Lab pelafalan', '发音', 'var(--sky)', 'otter']
-  ].map(x => `<a class="tile" href="${x[0]}" style="--tc:${x[3]}"><b>${esc(t(x[1]))}</b><span>${x[2]}</span>${friend(x[4], 54)}</a>`).join('')}</div>`;
-  const cn = $('.mnode.cur', v); if (cn && cn.style.top !== '46px') setTimeout(() => cn.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }), 400);
+  const L1 = +(lvSel || LS.get('learnLv', CFG.target || 1)); LS.set('learnLv', L1); const tod = timeOfDay();
+  const d = lesDone(); const lvl = n => lesAll().filter(l => l.lv === n); const list = lvl(L1); const cur = list.find(l => !d[l.id]);
+  const parts = [
+    ['#/pinyin', 'Pinyin & nada', '拼音', 'sakura', 'frog'], ['#/hanzi', 'Aksara & goresan', '汉字', 'lav', 'dragon'], ['#/listen', '听力', 'tīnglì', 'sky', 'mouse'],
+    ['#/read', '阅读', 'yuèdú', 'mint', 'redpanda'], ['#/write', '书写', 'shūxiě', 'peach', 'silkworm'], ['#/speak', 'Berbicara', '口语', 'sakura', 'monkey'],
+    ['#/vocab', 'Kosakata', '词汇', 'aqua', 'goat'], ['#/track/h' + L1, 'Tata bahasa', '语法', 'orchid', 'cat'], ['#/track/bd', 'Budaya', '文化', 'peach', 'koi'],
+    ['#/story', 'Cerita', '故事', 'lav', 'butterfly'], ['#/lab', 'Lab pelafalan', '发音', 'sky', 'otter'], ['#/examday', 'Hari ujian', '考试', 'aqua', 'turtle']];
+  v.innerHTML = `
+  <section class="hero lhero w-${tod}">${world({ gx: 286, pag: 186, moon: [322, 364, 20], frac: list.filter(l => d[l.id]).length / list.length, vb: '0 336 400 306', rw: 128, rabbit: tt({ size: 128, eyes: 'happy', mouth: 'smile', armL: 34, armR: 34, props: ['book'] }) })}
+    <div class="hgreet"><h1>${t('Belajar')}</h1><div class="hsub">${t('Satu batu setiap hari')}</div></div></section>
+  <div class="lvs" role="tablist">${[1, 2, 3].map(n => { const a = lvl(n), k = a.filter(l => d[l.id]).length; return `<a class="lvc l${n} ${n === L1 ? 'on' : ''}" href="#/learn/${n}" role="tab" aria-selected="${n === L1}">${moon(k / a.length, 40)}<b>HSK ${n}</b><small>${k}/${a.length}</small></a>`; }).join('')}</div>
+  ${cur ? `<a class="nextcard s-${TRK[cur.tr].c.match(/--(\w+)/)[1]}" href="#/lesson/${cur.id}"><span class="ncz zh" lang="zh-Hans">${esc([...cur.z][0])}</span><span class="nct"><small>${t('Posisimu sekarang')}</small><b>${esc(L({ id: cur.t[0], en: cur.t[1] }))}</b><span class="btn pink">${IC.play} ${t('Buka')}</span></span>${friend(cur.fr, 92)}</a>` : `<div class="nextcard s-mint">${scene('graduate', 100)}<span class="nct"><b>${t('Semua pelajaran HSK {n} selesai!', { n: L1 })}</b></span></div>`}
+  <div class="sec s-sakura"><h2>${t('Jelajahi bagian')}</h2></div>
+  <div class="parts">${parts.map(x => `<a class="part s-${x[3]}" href="${x[0]}">${friend(x[4], 58)}<b>${esc(t(x[1]))}</b><small class="zh">${x[2]}</small></a>`).join('')}</div>
+  <div class="sec s-mint"><h2>${t('Jalan taman')}</h2><span class="sp"></span>${cur ? `<button class="chip" data-jump>${t('Ke posisiku')}</button>` : ''}</div>
+  <div class="world w-${tod === 'malam' && document.documentElement.dataset.theme !== 'dark' ? 'siang' : document.documentElement.dataset.theme === 'dark' ? 'malam' : tod}">${TORD.map(k => [k, list.filter(l => l.tr === k)]).filter(x => x[1].length).map(([k, ls]) => regionMap(k, ls, d, cur && cur.id)).join('')}
+   <div class="wend">${scene(cur ? 'flag' : 'champion', 120)}<b>${cur ? t('Ujung jalan HSK {n}. Tuantuan menunggumu di sini!', { n: L1 }) : t('Kamu sampai di ujung jalan!')}</b>${L1 < 3 ? `<a class="btn soft" href="#/learn/${L1 + 1}">HSK ${L1 + 1} ›</a>` : `<a class="btn soft" href="#/sim">${t('Simulasi')} ›</a>`}</div></div>
+  <a class="nextcard s-lav" style="margin-top:20px" href="#/placement">${scene('detective', 92)}<span class="nct"><small>${t('±30 soal untuk menentukan level')}</small><b>${t('Tes penempatan')}</b></span></a>`;
+  const j = $('[data-jump]', v); if (j) j.onclick = () => { const c = $('.rn.cur', v); if (c) window.scrollTo({ top: c.getBoundingClientRect().top + scrollY - innerHeight * .42, behavior: RM() ? 'auto' : 'smooth' }); };
+  animBars(v); heroInteract($('.hero', v)); $$('.region', v).forEach(r => r.addEventListener('click', e => { const f = e.target.closest('.hopper,[data-lan]'); if (!f) return; if (f.dataset.lan) { f.classList.toggle('lit'); sfx('ok'); } else { f.classList.remove('hop'); void f.getBoundingClientRect(); f.classList.add('hop'); sfx('flip'); } }));
 };
-function pathMap(list, d) {
-  const H = 132, top = 84, n = list.length, total = top + n * H + 30; const xs = [50, 76, 50, 24];
-  const pts = list.map((l, i) => [xs[i % 4], top + i * H]); const cur = list.findIndex(l => !d[l.id]);
-  let path = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < n; i++) path += ` C${pts[i - 1][0]} ${pts[i - 1][1] + H / 2} ${pts[i][0]} ${pts[i][1] - H / 2} ${pts[i][0]} ${pts[i][1]}`;
-  const deco = [];
-  list.forEach((l, i) => { if (i % 2) return; const side = xs[i % 4] >= 50 ? 8 : 80; const y = top + i * H + 40; const k = i / 2 % 3;
-    deco.push(`<div class="mdeco" style="left:${side}%;top:${y}px">${k === 0 ? `<svg width="44" height="56" viewBox="0 0 44 56"><path d="M22 54 V8" stroke="var(--mintD)" stroke-width="6" stroke-linecap="round"/><path d="M19 22h6M19 38h6" stroke="#3F3866" stroke-width="1.6" opacity=".4"/><path d="M22 24 q14 -8 20 2 q-12 4 -20 -2z M22 12 q-12 -8 -20 0 q10 6 20 0z" fill="var(--mintD)"/></svg>` : k === 1 ? `<svg width="48" height="34" viewBox="0 0 48 34"><ellipse cx="24" cy="26" rx="22" ry="7" fill="var(--mintD)"/><path d="M24 24 q-9 -14 0 -20 q9 6 0 20z M24 24 q-15 -3 -16 -13 q13 0 16 13z M24 24 q15 -3 16 -13 q-13 0 -16 13z" fill="var(--sakura)" stroke="#3F3866" stroke-width="1.4"/></svg>` : `<svg width="34" height="52" viewBox="0 0 34 52"><path d="M17 0 v8" stroke="#3F3866" stroke-width="2"/><ellipse cx="17" cy="24" rx="13" ry="14" fill="var(--sakura)" stroke="#3F3866" stroke-width="2"/><path d="M11 12 Q6 24 11 37M23 12 Q28 24 23 37" stroke="var(--sakuraD)" stroke-width="1.6" fill="none"/><rect x="12" y="37" width="10" height="4" rx="2" fill="var(--lavD)"/><path d="M17 41 v8" stroke="var(--lavD)" stroke-width="2.4"/></svg>`}</div>`); });
-  return `<div class="map" style="height:${total}px"><svg class="trail" viewBox="0 0 100 ${total}" preserveAspectRatio="none" style="height:${total}px"><path d="${path}" fill="none" stroke="var(--card)" stroke-width="30" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".9"/><path d="${path}" fill="none" stroke="var(--mintD)" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20" vector-effect="non-scaling-stroke"/></svg>${deco.join('')}
-   ${list.map((l, i) => { const c = TRK[l.tr].c; const cd = c.replace(')', 'D)'); return `<a class="mnode ${d[l.id] ? 'done' : ''} ${i === cur ? 'cur' : ''}" href="#/lesson/${l.id}" style="left:${pts[i][0]}%;top:${pts[i][1] - 38}px;--nc:${c};--nd:${cd}">${i === cur ? `<span class="me">${ttHead(66, { eyes: 'happy', mouth: 'laugh' })}</span>` : ''}<span class="dot">${esc([...l.z][0])}</span><small>${esc(t(TRK[l.tr].n))}</small><b>${esc(L({ id: l.t[0], en: l.t[1] }))}</b></a>`; }).join('')}</div>`;
-}
 R.track = (v, k) => {
   const tr = TRK[k] || TRK.h1; const d = lesDone(); const list = D.LES.filter(l => l.tr === k);
   const tabs = k.startsWith('h') && k.length === 2 && k !== 'hz' ? `<div class="row scroll">${['h1', 'h2', 'h3'].map(x => `<a class="chip ${x === k ? 'on' : ''}" href="#/track/${x}">HSK ${x[1]}</a>`).join('')}</div>` : '';
@@ -290,7 +282,7 @@ R.listen = (v, id) => id ? txtView(v, 'listen', id) : txtList(v, 'listen');
 R.story = (v, id) => need('txt').then(() => {
   const stars = LS.get('storyStars', {});
   if (!id) { v.innerHTML = pageHead(t('Perjalanan Tuantuan'), t('Sepuluh bab dari HSK 1 sampai HSK 3. Bantu Tuantuan memilih kalimat yang tepat.'), scene('cloud', 110), 'var(--lav)') +
-    `<div class="path">${D.STORY.map((s, i) => `<a class="node" href="#/story/${s.id}"><span class="dot ${stars[s.id] ? 'done' : ''}">${i + 1}</span><span><small>${lv(s.lv)} ${'★'.repeat(stars[s.id] || 0)}${'☆'.repeat(3 - (stars[s.id] || 0))}</small><b>${esc(L({ id: s.t[0], en: s.t[1] }))}</b></span></a>`).join('')}</div>`; return; }
+    `<div class="chaps">${D.STORY.map((x, i) => { const st = stars[x.id] || 0; return `<a class="chap s-${['', 'sakura', 'peach', 'lav'][x.lv]}" href="#/story/${x.id}"><span class="chn">${i + 1}</span>${scene(x.sc, 104)}<span class="nct"><small>${lv(x.lv)}</small><b>${esc(L({ id: x.t[0], en: x.t[1] }))}</b><span class="chst" aria-label="${st}/3">${[1, 2, 3].map(k => `<svg viewBox="0 0 24 24" class="${k <= st ? 'on' : ''}"><path d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.5l6.5-.9z"/></svg>`).join('')}</span></span>${friend(x.fr, 58)}</a>`; }).join('')}</div>`; return; }
   const s = D.STORY.find(x => x.id === id) || D.STORY[0]; const ix = D.STORY.indexOf(s);
   let step = 0, right = 0;
   const draw2 = () => {
@@ -358,7 +350,7 @@ R.speak = v => {
 const WRITE_TASKS = [[1, ['Tulis 3 kalimat tentang dirimu.', 'Write 3 sentences about yourself.']], [1, ['Tulis jadwalmu besok dengan jam.', 'Write tomorrow\'s schedule with times.']], [2, ['Tulis pesan WeChat mengajak teman makan.', 'Write a WeChat message inviting a friend to eat.']], [2, ['Bandingkan dua musim (pakai 比).', 'Compare two seasons (use 比).']], [3, ['Tulis 80 aksara tentang hobimu (pakai 越来越).', 'Write 80 characters about your hobby (use 越来越).']], [3, ['Ceritakan kejadian lucu (pakai 把 atau 被).', 'Write about a funny incident (use 把 or 被).']]];
 R.write = v => {
   v.innerHTML = pageHead('书写', t('Susun kalimat, tulis aksara, lalu minta koreksi.'), friend('silkworm', 96), 'var(--peach)') + `
-  <div class="grid"><button class="tile" style="--tc:var(--sky)" data-m="order"><b>${t('Susun kalimat')}</b><span>${t('8 soal')}</span>${friend('elephant', 50)}</button><button class="tile" style="--tc:var(--mint)" data-m="write"><b>${t('Tulis aksara (ketik)')}</b><span>${t('8 soal')}</span>${friend('cat', 50)}</button><a class="tile" style="--tc:var(--sakura)" href="#/hanzi"><b>${t('Tulis dengan jari')}</b><span>${t('urutan goresan')}</span>${friend('dragon', 50)}</a></div>
+  <div class="grid odd"><button class="tile" style="--tc:var(--sky)" data-m="order"><b>${t('Susun kalimat')}</b><span>${t('8 soal')}</span>${friend('elephant', 50)}</button><button class="tile" style="--tc:var(--mint)" data-m="write"><b>${t('Tulis aksara (ketik)')}</b><span>${t('8 soal')}</span>${friend('cat', 50)}</button><a class="tile" style="--tc:var(--sakura)" href="#/hanzi"><b>${t('Tulis dengan jari')}</b><span>${t('urutan goresan')}</span>${friend('dragon', 50)}</a></div>
   <div class="card c-peach" style="margin-top:14px"><h3>${t('Menulis bebas + koreksi')}</h3><select class="wt">${WRITE_TASKS.map((p, i) => `<option value="${i}">HSK ${p[0]} · ${esc(L({ id: p[1][0], en: p[1][1] }))}</option>`).join('')}</select>
    <textarea class="wtx" rows="6" lang="zh-Hans" style="margin-top:10px" placeholder="${esc(t('Tulis dalam aksara Mandarin'))}"></textarea><p class="tiny mute wc"></p>
    <button class="btn" data-cp>${t('Salin prompt koreksi')}</button><p class="tiny mute">${t('Tempel prompt ini di Claude. Hasilnya latihan, bukan nilai resmi.')}</p></div>`;
