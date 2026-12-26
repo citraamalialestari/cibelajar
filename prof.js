@@ -10,7 +10,7 @@ R.practice = v => {
   const lvS = LS.get('pracLv', +CFG.target || 1); const lanN = Object.values(LS.get('lan', {})).filter(x => !x.lit).length;
   v.innerHTML = pageHead(t('Latihan'), t('Bank {n} soal. Soal tidak berulang sampai semuanya keluar.', { n: bankCount().toLocaleString(locale()) }), tt({ size: 110, eyes: 'happy', props: ['headband'] }), 'var(--sakura)') + `
   <div class="row scroll">${[1, 2, 3].map(n => `<button class="chip ${n === lvS ? 'on' : ''}" data-lv="${n}">${t('Sampai')} HSK ${n}</button>`).join('')}</div>
-  <div class="grid" style="margin-top:12px">${PRAC.map(p => `<button class="tile" style="background:${p[2]}" data-p="${p[0]}"><b>${esc(t(p[1]))}</b><span>${t('10 soal')}</span>${friend(p[3], 52)}</button>`).join('')}</div>
+  <div class="grid" style="margin-top:12px">${PRAC.map(p => `<button class="tile" style="--tc:${p[2]}" data-p="${p[0]}"><b>${esc(t(p[1]))}</b><span>${t('10 soal')}</span>${friend(p[3], 52)}</button>`).join('')}</div>
   <div class="grid" style="margin-top:12px">
    <a class="card c-peach" href="#/review" style="text-decoration:none;color:inherit"><h3>${t('Lentera kesalahan')}</h3><p class="small">${t('{n} lentera belum menyala', { n: lanN })}</p></a>
    <a class="card c-lav" href="#/daily" style="text-decoration:none;color:inherit"><h3>${t('Tantangan harian')}</h3><p class="small">${LS.get('dailyDone', '') === dkey() ? t('Sudah selesai hari ini') : t('10 soal, sama untuk hari ini')}</p></a>
@@ -33,7 +33,7 @@ R.review = v => {
   const dark = es.filter(x => !x[1].lit);
   v.innerHTML = pageHead(t('Lentera kesalahan'), t('Setiap kesalahan menjadi lentera. Jawab benar dua kali dan lenteranya menyala.'), scene('lantern', 110), 'var(--peach)') + `
    <div class="row"><button class="btn" data-go ${dark.length ? '' : 'disabled'}>${IC.play} ${t('Ulangi {n} lentera', { n: Math.min(10, dark.length) })}</button></div>
-   <div class="row" style="margin-top:12px">${es.slice(0, 60).map(([k, x]) => { const w = x.w ? WK(x.w) : null; return `<div class="lan">${lanternSvg(x.lit)}<span class="zh">${w ? esc(w.h) : '·'}</span></div>`; }).join('') || `<p>${t('Belum ada lentera. Kesalahan nanti muncul di sini, dan itu wajar.')}</p>`}</div>
+   <div class="row" style="margin-top:12px">${es.slice(0, 60).map(([k, x]) => { const w = x.w ? WK(x.w) : null; return `<div class="lan">${lanternSvg(x.lit)}<span class="zh">${w ? esc(w.h) : '·'}</span></div>`; }).join('') || `<div class="card c-peach daycard" style="width:100%">${scene('lantern', 84)}<p style="margin:0">${t('Belum ada lentera. Kesalahan nanti muncul di sini, dan itu wajar.')}</p></div>`}</div>
    <a class="btn soft" href="#/journal" style="margin-top:12px">${t('Buka jurnal kesalahan')}</a>`;
   const b = $('[data-go]', v); if (b) b.onclick = () => need('txt').then(() => { const qs = []; dark.slice(0, 14).forEach(([k, x]) => { const bk = bank().find(y => y.key === x.k); const q = bk ? build(bk) : null; if (q) qs.push(q); }); runSession(v, { title: t('Lentera kesalahan'), qs: qs.slice(0, 10), again: { fn: () => R.review(v), back: 'review' } }); });
 };
@@ -65,7 +65,7 @@ R.progress = v => {
   const last14 = Array.from({ length: 14 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() - 13 + i); return (ST.day[dkey(x)] || {}).xp || 0; }); const mx = Math.max(10, ...last14);
   v.innerHTML = pageHead(t('Progres'), t('Level {l} · {x} XP', { l: level(ST.xp), x: ST.xp }), moon(Math.min(1, days.size / 30) || .04, 100), 'var(--sky)') + `
   <div class="cloudb" style="margin-top:22px"><div><b>${pct(ST)}%</b><span>${t('akurasi')}</span></div><div><b>${ST.n}</b><span>${t('soal')}</span></div><div><b>${chars.length}</b><span>${t('aksara dikuasai')}</span></div></div>
-  <div class="grid" style="margin-top:16px"><a class="tile" href="#/garden" style="background:var(--mint)"><b>${t('Tamanku')}</b><span>${t('bambu, teratai, bulan, lentera')}</span>${friend('frog', 50)}</a><a class="tile" href="#/plan" style="background:var(--lav)"><b>${t('Rencana belajar')}</b><span>${CFG.weeks} ${t('minggu')}</span>${friend('turtle', 50)}</a><a class="tile" href="#/journal" style="background:var(--peach)"><b>${t('Jurnal kesalahan')}</b><span>${Object.keys(LS.get('lan', {})).length}</span>${friend('hedgehog', 50)}</a></div>
+  <div class="grid" style="margin-top:16px"><a class="tile" href="#/garden" style="--tc:var(--mint)"><b>${t('Tamanku')}</b><span>${t('bambu, teratai, bulan, lentera')}</span>${friend('frog', 50)}</a><a class="tile" href="#/plan" style="--tc:var(--lav)"><b>${t('Rencana belajar')}</b><span>${CFG.weeks} ${t('minggu')}</span>${friend('turtle', 50)}</a><a class="tile" href="#/journal" style="--tc:var(--peach)"><b>${t('Jurnal kesalahan')}</b><span>${Object.keys(LS.get('lan', {})).length}</span>${friend('hedgehog', 50)}</a></div>
   <div class="sec"><h2>${t('Akurasi per keterampilan')}</h2></div>
   <div class="card bars">${Object.keys(SKILL_NAME).map(k => `<div class="r"><span>${esc(t(SKILL_NAME[k]))}</span><span class="t"><i style="width:${pct(ST.sk[k])}%"></i></span><span>${ST.sk[k] ? pct(ST.sk[k]) + '%' : '–'}</span></div>`).join('')}</div>
   <div class="sec"><h2>${t('Akurasi per nada')}</h2></div>
@@ -90,14 +90,18 @@ function restore(f) { if (!f) return; const r = new FileReader(); r.onload = () 
 /* ---------- TAMANKU ---------- */
 R.garden = v => {
   const bamboo = Math.min(28, ST.n / 25 | 0), lotus = Math.min(24, Object.keys(lesDone()).length), days = LS.get('days', []).length, lan = Object.values(LS.get('lan', {})); const got = badgesGot();
-  const W2 = 400, H2 = 260; let s = `<rect width="${W2}" height="${H2}" fill="#3B3760"/><rect y="150" width="${W2}" height="110" fill="#4A4572"/>`;
-  s += `<g transform="translate(300 18)">${moon(Math.max(.04, Math.min(1, days / 30)), 80).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
-  for (let i = 0; i < bamboo; i++) { const x = 12 + (i % 14) * 12 + (i >= 14 ? 6 : 0), h = 60 + (i * 37 % 50); s += `<path d="M${x} 190 V${190 - h}" stroke="#A9DCC6" stroke-width="5"/><path d="M${x} ${190 - h + 14} q8 -6 12 -2" stroke="#A9DCC6" stroke-width="3" fill="none"/>`; }
-  s += `<ellipse cx="270" cy="220" rx="120" ry="28" fill="#6E7FB0"/>`;
-  for (let i = 0; i < lotus; i++) { const x = 170 + (i % 8) * 26, y = 210 + (i / 8 | 0) * 12; s += `<ellipse cx="${x}" cy="${y + 5}" rx="10" ry="4" fill="#9FD3BC"/><path d="M${x - 6} ${y} q6 -12 12 0 q-6 6 -12 0z" fill="#F9D9E3" stroke="#4E4870" stroke-width="1"/>`; }
+  const W2 = 400, H2 = 260; const night = document.documentElement.dataset.theme === 'dark';
+  let s = `<rect width="${W2}" height="${H2}" fill="${night ? '#2A2657' : '#E4F1FD'}"/><rect y="96" width="${W2}" height="164" fill="${night ? '#3A3474' : '#EFE9FD'}"/>`;
+  s += `<path d="M0 140 Q80 104 160 132 Q240 100 320 128 Q370 112 400 120 V260 H0Z" fill="${night ? '#4A4392' : '#D8CCF7'}"/><path d="M0 182 Q100 166 200 178 Q300 164 400 176 V260 H0Z" fill="${night ? '#3F6E79' : '#BDE8D2'}"/>`;
+  s += `<g transform="translate(296 12) scale(1.6)">${moon(Math.max(.06, Math.min(1, days / 30)), 52).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`;
+  s += `<g class="drift1"><path transform="translate(40 30) scale(.8)" d="M0 22 q0 -13 15 -13 q4 -11 18 -9 q9 -9 22 0 q15 -2 15 13 q11 2 9 11 h-74 q-8 0 -5 -2z" fill="#fff" opacity="${night ? .3 : .95}"/></g>`;
+  for (let i = 0; i < Math.max(1, bamboo); i++) { const x = 14 + (i % 14) * 11 + (i >= 14 ? 6 : 0), h = bamboo ? 56 + (i * 37 % 54) : 18; s += `<g class="sway ${i % 2 ? 'b' : ''}"><path d="M${x} 196 V${196 - h}" stroke="#72C3A0" stroke-width="6" stroke-linecap="round"/><path d="M${x} ${196 - h + 12} q10 -7 15 -1 q-8 4 -15 1z" fill="#86D2B0"/></g>`; }
+  s += `<ellipse cx="270" cy="224" rx="124" ry="28" fill="${night ? '#5A6FB5' : '#AFD3F7'}"/><ellipse cx="270" cy="222" rx="104" ry="18" fill="${night ? '#7487C8' : '#CFE4FA'}" opacity=".7"/><g class="koi"><path d="M190 228 q10 -7 22 0 q-10 7 -22 0z" fill="#fff" stroke="#3F3866" stroke-width="1.4"/><path d="M212 228 l7 -5 v10z" fill="#F9C3AE" stroke="#3F3866" stroke-width="1.2"/></g>`;
+  for (let i = 0; i < lotus; i++) { const x = 176 + (i % 8) * 25, y = 212 + (i / 8 | 0) * 11; s += `<ellipse cx="${x}" cy="${y + 5}" rx="10" ry="4" fill="#86D2B0"/><path d="M${x} ${y + 3} q-5 -8 0 -12 q5 4 0 12z M${x} ${y + 3} q-9 -1 -9 -8 q8 0 9 8z M${x} ${y + 3} q9 -1 9 -8 q-8 0 -9 8z" fill="#F5B5CB" stroke="#3F3866" stroke-width="1"/>`; }
+  if (!lotus) s += `<ellipse cx="270" cy="226" rx="12" ry="4.5" fill="#86D2B0"/>`;
   lan.slice(0, 12).forEach((x, i) => { s += `<g transform="translate(${20 + i * 30} 4) scale(.6)">${lanternSvg(x.lit).replace(/^<svg[^>]*>|<\/svg>$/g, '')}</g>`; });
   v.innerHTML = pageHead(t('Tamanku'), t('Tamanmu tumbuh dari setiap usaha kecil.'), tt({ size: 100, eyes: 'happy', props: ['plum'] }), 'var(--mint)') + `
-   <div style="border-radius:24px;overflow:hidden"><svg viewBox="0 0 ${W2} ${H2}" width="100%" role="img" aria-label="${esc(t('Tamanku'))}">${s}</svg></div>
+   <div class="hero" style="margin:0;height:auto;min-height:0;border-radius:28px"><svg class="garden" style="position:static;height:auto" viewBox="0 0 ${W2} ${H2}" width="100%" role="img" aria-label="${esc(t('Tamanku'))}">${s}</svg></div>
    <div class="row" style="margin-top:8px">${got.map(b => friend(b[3], 54)).join('')}</div>
    <div class="card" style="margin-top:12px"><p>${t('{n} bambu dari soal yang dijawab (1 per 25 soal)', { n: bamboo })}</p><p>${t('{n} teratai dari pelajaran yang selesai', { n: lotus })}</p><p>${t('Bulan terisi dari {n} hari belajar', { n: days })}</p><p>${t('{n} teman hewan dari lencana', { n: got.length })}</p><p>${t('{a} lentera, {b} sudah menyala', { a: lan.length, b: lan.filter(x => x.lit).length })}</p></div>`;
 };
@@ -148,7 +152,7 @@ R.profile = v => {
    <p style="margin-top:12px"><b>${t('Foto profil')}</b> <span class="tiny mute">${t('hanya disimpan di perangkat ini')}</span></p>
    <div class="row"><label class="btn soft">${t('Pilih foto')}<input type="file" accept="image/*" hidden data-ph></label>${ph ? `<button class="btn ghost" data-rmph>${t('Hapus foto')}</button>` : ''}</div>
    <p style="margin-top:12px"><b>${t('Atau pilih kartun')}</b></p>
-   <div class="row">${AVATARS.map(a => `<button class="avbtn" data-av="${a}" aria-label="${esc(a)}" style="width:58px;height:58px;border-radius:50%;background:var(--card);border:3px solid ${CFG.avatar === a && !ph ? 'var(--acc)' : 'var(--line)'};overflow:hidden;display:grid;place-items:center">${a === 'rabbit' ? tt({ size: 54, eyes: 'happy' }) : a.startsWith('tt-') ? scene(a.slice(3), 54) : `<svg viewBox="0 0 120 106" width="50" height="44">${F[a]}</svg>`}</button>`).join('')}</div></div>
+   <div class="row">${AVATARS.map(a => `<button class="avbtn" data-av="${a}" aria-label="${esc(a)}" style="width:58px;height:58px;border-radius:50%;background:var(--card);border:3px solid ${CFG.avatar === a && !ph ? 'var(--acc)' : 'var(--line)'};overflow:hidden;display:grid;place-items:center">${a === 'rabbit' ? ttHead(50) : a.startsWith('tt-') ? tt(Object.assign({}, SCN[a.slice(3)], { size: 50, vb: '-6 -44 212 212' })) : `<svg viewBox="-10 -8 140 120" width="48" height="42">${F[a]}</svg>`}</button>`).join('')}</div></div>
   <div class="card" style="margin-top:12px"><h3>${t('Belajar')}</h3>
    <label>${t('Target HSK')}${sel('target', [[1, 'HSK 1'], [2, 'HSK 2'], [3, 'HSK 3']])}</label>
    <label>${t('Tanggal ujian')}<input type="date" data-c="examDate" value="${esc(CFG.examDate)}"></label>

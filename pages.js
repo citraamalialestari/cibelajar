@@ -1,9 +1,9 @@
 'use strict';
 /* Mandarin Cifocus · halaman belajar: Beranda, Belajar, pelajaran, kosakata, pinyin, aksara, bacaan, audio, cerita, berbicara, menulis, hari ujian, lab */
 const TRK = {
-  py: { n: 'Pinyin & nada', z: '拼音', c: 'var(--sky)', fr: 'frog' }, hz: { n: 'Aksara & goresan', z: '汉字', c: 'var(--sakura)', fr: 'dragon' },
-  h1: { n: 'Tata bahasa HSK 1', z: '语法', c: 'var(--mint)', fr: 'cat' }, h2: { n: 'Tata bahasa HSK 2', z: '语法', c: 'var(--peach)', fr: 'koi' }, h3: { n: 'Tata bahasa HSK 3', z: '语法', c: 'var(--lav)', fr: 'elephant' },
-  sk: { n: 'Keterampilan ujian', z: '技能', c: 'var(--sky)', fr: 'mouse' }, bd: { n: 'Budaya', z: '文化', c: 'var(--peach)', fr: 'redpanda' }, ex: { n: 'Hari ujian', z: '考试', c: 'var(--lav)', fr: 'turtle' }
+  py: { n: 'Pinyin & nada', z: '拼音', c: 'var(--sakura)', fr: 'frog' }, hz: { n: 'Aksara & goresan', z: '汉字', c: 'var(--lav)', fr: 'dragon' },
+  h1: { n: 'Tata bahasa HSK 1', z: '语法', c: 'var(--orchid)', fr: 'cat' }, h2: { n: 'Tata bahasa HSK 2', z: '语法', c: 'var(--orchid)', fr: 'koi' }, h3: { n: 'Tata bahasa HSK 3', z: '语法', c: 'var(--orchid)', fr: 'elephant' },
+  sk: { n: 'Keterampilan ujian', z: '技能', c: 'var(--sky)', fr: 'mouse' }, bd: { n: 'Budaya', z: '文化', c: 'var(--peach)', fr: 'redpanda' }, ex: { n: 'Hari ujian', z: '考试', c: 'var(--aqua)', fr: 'turtle' }
 };
 const TORD = ['py', 'hz', 'h1', 'sk', 'bd', 'h2', 'h3', 'ex'];
 const lesAll = () => TORD.flatMap(k => D.LES.filter(l => l.tr === k));
@@ -13,7 +13,7 @@ function markLesson(id) { const d = lesDone(); if (!d[id]) { d[id] = dkey(); LS.
 const nextLesson = () => { const d = lesDone(); const lv = +CFG.target || 1; return lesAll().filter(l => l.lv <= lv).find(l => !d[l.id]) || lesAll().find(l => !d[l.id]) || lesAll()[0]; };
 const greet = () => ({ pagi: 'Selamat pagi', siang: 'Selamat siang', sore: 'Selamat sore', malam: 'Selamat malam' })[timeOfDay()];
 const greetZh = () => ({ pagi: ['早上好', 'zǎoshang hǎo'], siang: ['中午好', 'zhōngwǔ hǎo'], sore: ['下午好', 'xiàwǔ hǎo'], malam: ['晚上好', 'wǎnshang hǎo'] })[timeOfDay()];
-function avatarHtml(size = 54) { const ph = LS.get('photo', ''); if (ph) return `<img src="${ph}" alt="">`; const a = CFG.avatar || 'rabbit'; return a === 'rabbit' ? tt({ size, eyes: 'happy' }) : a.startsWith('tt-') ? scene(a.slice(3), size) : `<svg viewBox="0 0 120 106" aria-hidden="true">${F[a] || F.turtle}</svg>`; }
+function avatarHtml(size = 54) { const ph = LS.get('photo', ''); if (ph) return `<img src="${ph}" alt="">`; const a = CFG.avatar || 'rabbit'; return a === 'rabbit' ? ttHead(size) : a.startsWith('tt-') ? tt(Object.assign({}, SCN[a.slice(3)] || {}, { size, vb: '-6 -44 212 212' })) : `<svg viewBox="-10 -8 140 120" aria-hidden="true">${F[a] || F.turtle}</svg>`; }
 const TIPS = [
   ['Ucapkan keras-keras. Mulut perlu latihan seperti otot.', 'Say it out loud. Your mouth needs practice like a muscle.'],
   ['Nada 3 di tengah kalimat cukup rendah saja, tidak perlu naik penuh.', 'Inside a sentence, tone 3 just stays low; no need for the full dip.'],
@@ -39,28 +39,31 @@ R.home = v => {
   const tod = timeOfDay(); const nm = CFG.name ? ', ' + esc(CFG.name) : ''; const g = greetZh();
   const tip = pick(TIPS); const nl = nextLesson(); const cw = charOfDay(); const ms = todayMissions(); const d = today();
   const stDone = Object.keys(LS.get('storyStars', {})).length; const nextStory = D.STORY ? (D.STORY.find(s => !LS.get('storyStars', {})[s.id]) || D.STORY[0]) : null;
-  const plan = planToday();
+  const plan = planToday(); const tgt = lesAll().filter(l => l.lv <= (+CFG.target || 1)); const frac = tgt.filter(l => lesDone()[l.id]).length / Math.max(1, tgt.length);
   v.innerHTML = `
-  <section class="hero ${tod === 'malam' ? 'night' : ''}">${garden(tod)}
+  <section class="hero ${tod === 'malam' ? 'night' : ''}">${gardenLive(tod, frac)}
     <a class="avatar" href="#/profile" aria-label="${esc(t('Profil'))}">${avatarHtml()}</a>
-    <div class="hin"><div class="ht"><h1>${t(greet())}${nm}!</h1><div class="hsub">${hz(g[0], g[1])}</div></div><div></div>
-      <div><div class="bubble">${esc(L({ id: tip[0], en: tip[1] }))}</div></div><div>${tt({ size: 112, eyes: tod === 'malam' ? 'closed' : 'happy', mouth: 'smile', armR: 140, props: tod === 'malam' ? ['nightcap'] : [] })}</div></div>
+    <div class="hgreet"><h1>${t(greet())}${nm}!</h1><div class="hsub">${hz(g[0], g[1])}</div></div>
+    <div class="hbubble">${esc(L({ id: tip[0], en: tip[1] }))}</div>
+    <button class="htt" type="button" aria-label="Tuantuan">${tt({ size: 140, eyes: tod === 'malam' ? 'closed' : 'happy', mouth: 'smile', armR: 140, props: tod === 'malam' ? ['nightcap'] : [] })}</button>
+    <span class="hint">${t('Ketuk Tuantuan, lentera, dan kolam')}</span>
   </section>
-  <div class="cloudb" style="margin-top:26px"><div><b>${streak()}</b><span>${t('hari beruntun')}</span></div><div><b>${d.n}</b><span>${t('soal hari ini')}</span></div><div><b>HSK ${CFG.target || 1}</b><span>${t('target')}</span></div></div>
-  <a class="btn wide" style="margin-top:16px" href="#/lesson/${nl.id}">${IC.play} ${t('Lanjut belajar')}: ${esc(L({ id: nl.t[0], en: nl.t[1] }))}</a>
-  <div class="sec"><h2>${t('Misi hari ini')}</h2></div>
-  <div class="card">${ms.map(m => { const val = Math.min(m.goal, missionVal(m)); return `<a class="mission" href="${m.r}" style="text-decoration:none;color:inherit">${friend(m.fr, 50)}<div><b>${esc(t(m.t, { g: m.goal }))}</b><div class="bar ${val >= m.goal ? 'ok' : ''}"><i style="width:${val / m.goal * 100}%"></i></div></div><span class="small">${val >= m.goal ? IC.check.replace('<svg', '<svg width="22" height="22"') : `${val}/${m.goal}`}</span></a>`; }).join('')}</div>
-  <div class="sec"><h2>${t('Aksara hari ini')}</h2></div>
-  <div class="card c-sakura row" style="align-items:center"><div style="font-size:64px;line-height:1.6">${hz(cw.h, cw.p)}</div><div class="sp"><b>${esc(mean(cw))}</b>${cw.ex ? `<div class="exl">${zh(cw.ex)}</div><span class="tr">${esc(IDN() ? cw.exId : cw.exEn)}</span>` : ''}</div><div class="row">${sayB(cw.h)}<a class="btn soft" href="#/hanzi/${encodeURIComponent(cw.h)}">${IC.pen} ${t('Tulis')}</a></div></div>
-  ${nextStory ? `<div class="sec"><h2>${t('Perjalanan Tuantuan')}</h2></div>
-  <a class="card c-lav row" href="#/story/${nextStory.id}" style="text-decoration:none;color:inherit;align-items:center">${scene(nextStory.sc, 96)}<div class="sp"><span class="small">${t('Bab')} ${D.STORY.indexOf(nextStory) + 1} · ${lv(nextStory.lv)}</span><h3>${esc(L({ id: nextStory.t[0], en: nextStory.t[1] }))}</h3><span class="small">${t('{n} dari {m} bab selesai', { n: stDone, m: D.STORY.length })}</span></div></a>` : ''}
-  <div class="sec"><h2>${t('Rencana hari ini')}</h2><span class="sp"></span><a class="small" href="#/plan">${t('Lihat semua')}</a></div>
-  <div class="card">${plan.items.map((x, i) => `<label class="row" style="padding:6px 0"><input type="checkbox" data-pi="${i}" ${plan.done.includes(i) ? 'checked' : ''}><a href="${x.r}" class="sp" style="color:inherit">${esc(x.t)}</a></label>`).join('')}</div>
-  <div class="sec"><h2>${t('Jalan pintas')}</h2></div>
+  <div class="cloudb"><div>${friend('fox', 34).replace('class="fr', 'class="ico fr')}<b data-cu="${streak()}">0</b><span>${t('hari beruntun')}</span></div><div>${friend('koi', 34).replace('class="fr', 'class="ico fr')}<b data-cu="${d.n}">0</b><span>${t('soal hari ini')}</span></div><div>${moon(frac, 30).replace('class="moonph"', 'class="ico moonph"')}<b>HSK ${CFG.target || 1}</b><span>${t('target')}</span></div></div>
+  <a class="btn pink wide" style="margin-top:10px" href="#/lesson/${nl.id}">${IC.play} ${t('Lanjut belajar')}: ${esc(L({ id: nl.t[0], en: nl.t[1] }))}</a>
+  <div class="sec s-sakura"><h2>${t('Misi hari ini')}</h2></div>
+  ${ms.map(m => { const val = Math.min(m.goal, missionVal(m)); return `<a class="mission ${val >= m.goal ? 'done' : ''}" href="${m.r}">${friend(m.fr, 52)}<div><b>${esc(t(m.t, { g: m.goal }))}</b><div class="bar ${val >= m.goal ? 'ok' : ''}"><i data-w="${val / m.goal * 100}%"></i></div></div><span class="small"><b>${val >= m.goal ? IC.check.replace('<svg', '<svg width="24" height="24"') : `${val}/${m.goal}`}</b></span></a>`; }).join('')}
+  <div class="sec s-lav"><h2>${t('Aksara hari ini')}</h2></div>
+  <div class="card c-sakura daycard"><div class="bigch">${hz(cw.h, cw.p)}</div><div><b style="font-size:18px">${esc(mean(cw))}</b>${cw.ex ? `<div class="exl" style="display:block">${zh(cw.ex)}</div><span class="tr">${esc(IDN() ? cw.exId : cw.exEn)}</span>` : ''}<div class="row" style="margin-top:8px">${sayB(cw.h)}<a class="btn" href="#/hanzi/${encodeURIComponent(cw.h)}">${IC.pen} ${t('Tulis')}</a></div></div></div>
+  ${nextStory ? `<div class="sec s-sky"><h2>${t('Perjalanan Tuantuan')}</h2></div>
+  <a class="card c-lav daycard" href="#/story/${nextStory.id}">${scene(nextStory.sc, 96)}<div><span class="small">${t('Bab')} ${D.STORY.indexOf(nextStory) + 1} · ${lv(nextStory.lv)}</span><h3>${esc(L({ id: nextStory.t[0], en: nextStory.t[1] }))}</h3><div class="bar"><i data-w="${stDone / D.STORY.length * 100}%" style="background:var(--acc)"></i></div><span class="small">${t('{n} dari {m} bab selesai', { n: stDone, m: D.STORY.length })}</span></div></a>` : ''}
+  <div class="sec s-mint"><h2>${t('Rencana hari ini')}</h2><span class="sp"></span><a class="small" href="#/plan">${t('Lihat semua')}</a></div>
+  <div class="card s-mint">${plan.items.map((x, i) => `<label class="row" style="padding:6px 0"><input type="checkbox" data-pi="${i}" ${plan.done.includes(i) ? 'checked' : ''}><a href="${x.r}" class="sp" style="color:inherit">${esc(x.t)}</a></label>`).join('')}</div>
+  <div class="sec s-peach"><h2>${t('Jalan pintas')}</h2></div>
   <div class="grid">
-   ${[['#/pinyin', 'Tabel pinyin', '拼音', 'var(--sky)', 'frog'], ['#/vocab', 'Kosakata', '词汇', 'var(--mint)', 'silkworm'], ['#/review', 'Lentera kesalahan', '复习', 'var(--peach)', 'hedgehog'], ['#/garden', 'Tamanku', '花园', 'var(--sakura)', 'butterfly'], ['#/speak', 'Berbicara', '口语', 'var(--lav)', 'monkey'], ['#/examday', 'Hari ujian', '考试', 'var(--sky)', 'turtle']].map(x => `<a class="tile" href="${x[0]}" style="background:${x[3]}"><b>${esc(t(x[1]))}</b><span class="zh">${x[2]}</span>${friend(x[4], 54)}</a>`).join('')}
+   ${[['#/pinyin', 'Tabel pinyin', '拼音', 'var(--sakura)', 'frog'], ['#/vocab', 'Kosakata', '词汇', 'var(--mint)', 'silkworm'], ['#/review', 'Lentera kesalahan', '复习', 'var(--peach)', 'hedgehog'], ['#/garden', 'Tamanku', '花园', 'var(--aqua)', 'butterfly'], ['#/speak', 'Berbicara', '口语', 'var(--orchid)', 'monkey'], ['#/examday', 'Hari ujian', '考试', 'var(--sky)', 'turtle']].map(x => `<a class="tile" href="${x[0]}" style="--tc:${x[3]}"><b>${esc(t(x[1]))}</b><span class="zh">${x[2]}</span>${friend(x[4], 56)}</a>`).join('')}
   </div>`;
-  $$('[data-pi]', v).forEach(c => c.onchange = () => togglePlan(plan.day, +c.dataset.pi, c.checked));
+  $$('[data-pi]', v).forEach(c => c.onchange = () => { togglePlan(plan.day, +c.dataset.pi, c.checked); if (c.checked) { sfx('ok'); sparkle(c, 6); } });
+  animBars(v); $$('[data-cu]', v).forEach(b => countUp(b, +b.dataset.cu, 800)); heroInteract($('.hero', v));
 };
 
 /* ---------- BELAJAR ---------- */
@@ -71,15 +74,26 @@ R.learn = (v, lvSel) => {
   v.innerHTML = pageHead(t('Belajar'), t('Jalan setapak taman bulan. Selesaikan satu batu loncatan setiap hari.'), tt({ size: 110, eyes: 'happy', props: ['book'] }), 'var(--mint)') +
   `<div class="row scroll" role="tablist">${[1, 2, 3].map(n => `<a class="chip ${n === L1 ? 'on' : ''}" href="#/learn/${n}" role="tab" aria-selected="${n === L1}">HSK ${n}</a>`).join('')}<span class="sp"></span>${moon((nd / Math.max(1, list.length)) * (L1 / 3), 40)}</div>
   <p class="small mute">${t('{n} dari {m} pelajaran selesai', { n: nd, m: list.length })}</p>
-  <div class="path">${list.map((l, i) => `<a class="node" href="#/lesson/${l.id}"><span class="dot ${d[l.id] ? 'done' : ''}" style="border-color:${TRK[l.tr].c}">${d[l.id] ? IC.check.replace('<svg', '<svg width="26" height="26"') : esc([...l.z][0])}</span><span><small>${esc(t(TRK[l.tr].n))}</small><b>${esc(L({ id: l.t[0], en: l.t[1] }))}</b></span></a>`).join('')}</div>
+  ${pathMap(list, d)}
   <div class="sec"><h2>${t('Semua bagian')}</h2></div>
   <div class="grid">${[
-    ['#/pinyin', 'Pinyin & nada', '拼音', 'var(--sky)', 'frog'], ['#/hanzi', 'Aksara & goresan', '汉字', 'var(--sakura)', 'dragon'], ['#/listen', '听力', 'tīnglì', 'var(--mint)', 'mouse'],
-    ['#/read', '阅读', 'yuèdú', 'var(--peach)', 'redpanda'], ['#/write', '书写', 'shūxiě', 'var(--lav)', 'silkworm'], ['#/speak', 'Berbicara', '口语', 'var(--sky)', 'monkey'],
-    ['#/vocab', 'Kosakata', '词汇', 'var(--mint)', 'goat'], ['#/track/h1', 'Tata bahasa', '语法', 'var(--sakura)', 'cat'], ['#/track/bd', 'Budaya', '文化', 'var(--peach)', 'koi'],
-    ['#/examday', 'Hari ujian', '考试', 'var(--lav)', 'turtle'], ['#/story', 'Perjalanan Tuantuan', '故事', 'var(--sakura)', 'butterfly'], ['#/lab', 'Lab pelafalan', '发音', 'var(--sky)', 'otter']
-  ].map(x => `<a class="tile" href="${x[0]}" style="background:${x[3]}"><b>${esc(t(x[1]))}</b><span>${x[2]}</span>${friend(x[4], 54)}</a>`).join('')}</div>`;
+    ['#/pinyin', 'Pinyin & nada', '拼音', 'var(--sakura)', 'frog'], ['#/hanzi', 'Aksara & goresan', '汉字', 'var(--lav)', 'dragon'], ['#/listen', '听力', 'tīnglì', 'var(--sky)', 'mouse'],
+    ['#/read', '阅读', 'yuèdú', 'var(--mint)', 'redpanda'], ['#/write', '书写', 'shūxiě', 'var(--peach)', 'silkworm'], ['#/speak', 'Berbicara', '口语', 'var(--sakura)', 'monkey'],
+    ['#/vocab', 'Kosakata', '词汇', 'var(--mint)', 'goat'], ['#/track/h1', 'Tata bahasa', '语法', 'var(--orchid)', 'cat'], ['#/track/bd', 'Budaya', '文化', 'var(--peach)', 'koi'],
+    ['#/examday', 'Hari ujian', '考试', 'var(--aqua)', 'turtle'], ['#/story', 'Perjalanan Tuantuan', '故事', 'var(--lav)', 'butterfly'], ['#/lab', 'Lab pelafalan', '发音', 'var(--sky)', 'otter']
+  ].map(x => `<a class="tile" href="${x[0]}" style="--tc:${x[3]}"><b>${esc(t(x[1]))}</b><span>${x[2]}</span>${friend(x[4], 54)}</a>`).join('')}</div>`;
+  const cn = $('.mnode.cur', v); if (cn && cn.style.top !== '46px') setTimeout(() => cn.scrollIntoView({ block: 'center', behavior: RM() ? 'auto' : 'smooth' }), 400);
 };
+function pathMap(list, d) {
+  const H = 132, top = 84, n = list.length, total = top + n * H + 30; const xs = [50, 76, 50, 24];
+  const pts = list.map((l, i) => [xs[i % 4], top + i * H]); const cur = list.findIndex(l => !d[l.id]);
+  let path = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i < n; i++) path += ` C${pts[i - 1][0]} ${pts[i - 1][1] + H / 2} ${pts[i][0]} ${pts[i][1] - H / 2} ${pts[i][0]} ${pts[i][1]}`;
+  const deco = [];
+  list.forEach((l, i) => { if (i % 2) return; const side = xs[i % 4] >= 50 ? 8 : 80; const y = top + i * H + 40; const k = i / 2 % 3;
+    deco.push(`<div class="mdeco" style="left:${side}%;top:${y}px">${k === 0 ? `<svg width="44" height="56" viewBox="0 0 44 56"><path d="M22 54 V8" stroke="var(--mintD)" stroke-width="6" stroke-linecap="round"/><path d="M19 22h6M19 38h6" stroke="#3F3866" stroke-width="1.6" opacity=".4"/><path d="M22 24 q14 -8 20 2 q-12 4 -20 -2z M22 12 q-12 -8 -20 0 q10 6 20 0z" fill="var(--mintD)"/></svg>` : k === 1 ? `<svg width="48" height="34" viewBox="0 0 48 34"><ellipse cx="24" cy="26" rx="22" ry="7" fill="var(--mintD)"/><path d="M24 24 q-9 -14 0 -20 q9 6 0 20z M24 24 q-15 -3 -16 -13 q13 0 16 13z M24 24 q15 -3 16 -13 q-13 0 -16 13z" fill="var(--sakura)" stroke="#3F3866" stroke-width="1.4"/></svg>` : `<svg width="34" height="52" viewBox="0 0 34 52"><path d="M17 0 v8" stroke="#3F3866" stroke-width="2"/><ellipse cx="17" cy="24" rx="13" ry="14" fill="var(--sakura)" stroke="#3F3866" stroke-width="2"/><path d="M11 12 Q6 24 11 37M23 12 Q28 24 23 37" stroke="var(--sakuraD)" stroke-width="1.6" fill="none"/><rect x="12" y="37" width="10" height="4" rx="2" fill="var(--lavD)"/><path d="M17 41 v8" stroke="var(--lavD)" stroke-width="2.4"/></svg>`}</div>`); });
+  return `<div class="map" style="height:${total}px"><svg class="trail" viewBox="0 0 100 ${total}" preserveAspectRatio="none" style="height:${total}px"><path d="${path}" fill="none" stroke="var(--card)" stroke-width="30" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity=".9"/><path d="${path}" fill="none" stroke="var(--mintD)" stroke-width="9" stroke-linecap="round" stroke-dasharray="1 20" vector-effect="non-scaling-stroke"/></svg>${deco.join('')}
+   ${list.map((l, i) => { const c = TRK[l.tr].c; const cd = c.replace(')', 'D)'); return `<a class="mnode ${d[l.id] ? 'done' : ''} ${i === cur ? 'cur' : ''}" href="#/lesson/${l.id}" style="left:${pts[i][0]}%;top:${pts[i][1] - 38}px;--nc:${c};--nd:${cd}">${i === cur ? `<span class="me">${ttHead(66, { eyes: 'happy', mouth: 'laugh' })}</span>` : ''}<span class="dot">${esc([...l.z][0])}</span><small>${esc(t(TRK[l.tr].n))}</small><b>${esc(L({ id: l.t[0], en: l.t[1] }))}</b></a>`; }).join('')}</div>`;
+}
 R.track = (v, k) => {
   const tr = TRK[k] || TRK.h1; const d = lesDone(); const list = D.LES.filter(l => l.tr === k);
   const tabs = k.startsWith('h') && k.length === 2 && k !== 'hz' ? `<div class="row scroll">${['h1', 'h2', 'h3'].map(x => `<a class="chip ${x === k ? 'on' : ''}" href="#/track/${x}">HSK ${x[1]}</a>`).join('')}</div>` : '';
@@ -93,12 +107,12 @@ R.lesson = (v, id) => {
   const extra = lessonExtra(l);
   v.innerHTML = pageHead(esc(L({ id: l.t[0], en: l.t[1] })), `${lv(l.lv)} <span class="small">${esc(t(tr.n))}</span>`, friend(l.fr, 92), tr.c) + `
   <div class="prog5" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i class="on"></i>`).join('')}</div>
-  <section class="lsec" style="background:var(--sky)"><h3>1 · ${t('Penjelasan')}</h3><p>${esc(L({ id: l.e[0], en: l.e[1] }))}</p>${extra.top || ''}</section>
-  <section class="lsec" style="background:var(--mint)"><h3>2 · ${t('Tutorial')}</h3>${l.s.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><div>${richZh(L({ id: s[0], en: s[1] }))}</div></div>`).join('')}${extra.tut || ''}</section>
-  <section class="lsec" style="background:var(--sakura)"><h3>3 · ${t('Contoh terbimbing')}</h3><p class="small">${t('Dengarkan, tirukan, lalu ketuk untuk melihat terjemahan.')}</p>
+  <section class="lsec s-sky"><h3><span class="num">1</span>${t('Penjelasan')}</h3><p>${esc(L({ id: l.e[0], en: l.e[1] }))}</p>${extra.top || ''}</section>
+  <section class="lsec s-mint"><h3><span class="num">2</span>${t('Tutorial')}</h3>${l.s.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><div>${richZh(L({ id: s[0], en: s[1] }))}</div></div>`).join('')}${extra.tut || ''}</section>
+  <section class="lsec s-sakura"><h3><span class="num">3</span>${t('Contoh terbimbing')}</h3><p class="small">${t('Dengarkan, tirukan, lalu ketuk untuk melihat terjemahan.')}</p>
    ${l.x.map((x, i) => `<div class="ex1"><div class="row" style="flex-wrap:nowrap;align-items:center"><div class="sp">${zh(x[0])}</div>${sayB(x[0])}${slowB(x[0])}</div><div class="reveal" data-rv="${i}">${t('Lihat terjemahan')}</div><span class="tr" hidden data-tx="${i}">${esc(IDN() ? x[1] : x[2])}</span></div>`).join('')}${extra.ex || ''}</section>
-  <section class="lsec" style="background:var(--peach)"><h3>4 · ${t('Kesalahan umum')}</h3>${l.m.map((m, mi) => { const me = !IDN() && D.MEN && D.MEN[l.id + ':' + mi]; return `<div class="err"><span class="x">✕ ${richZh(me ? me[0] : m[0])}</span><span class="v">✓ ${richZh(me ? me[1] : m[1])}</span><span class="small">${esc(IDN() ? m[2] : m[3])}</span></div>`; }).join('')}</section>
-  <section class="lsec" style="background:var(--lav)"><h3>5 · ${t('Latihan')}</h3><p class="small">${t('Latihan singkat dari pelajaran ini. Setiap jawaban dijelaskan alasannya.')}</p>
+  <section class="lsec s-peach"><h3><span class="num">4</span>${t('Kesalahan umum')}</h3>${l.m.map((m, mi) => { const me = !IDN() && D.MEN && D.MEN[l.id + ':' + mi]; return `<div class="err"><span class="x">✕ ${richZh(me ? me[0] : m[0])}</span><span class="v">✓ ${richZh(me ? me[1] : m[1])}</span><span class="small">${esc(IDN() ? m[2] : m[3])}</span></div>`; }).join('')}</section>
+  <section class="lsec s-lav"><h3><span class="num">5</span>${t('Latihan')}</h3><p class="small">${t('Latihan singkat dari pelajaran ini. Setiap jawaban dijelaskan alasannya.')}</p>
    <button class="btn wide" data-prac>${IC.play} ${t('Mulai latihan')}</button>
    <div class="row" style="margin-top:10px"><button class="btn ghost" data-done>${lesDone()[l.id] ? t('Sudah selesai') : t('Tandai selesai')}</button>${nx ? `<a class="btn soft" href="#/lesson/${nx.id}">${t('Pelajaran berikutnya')} ›</a>` : ''}</div></section>`;
   $$('[data-rv]', v).forEach(b => b.onclick = () => { b.hidden = true; $(`[data-tx="${b.dataset.rv}"]`, v).hidden = false; });
@@ -191,7 +205,7 @@ R.pinyin = v => {
   const fins = ['a', 'o', 'e', 'i', 'u', 'ü', 'ai', 'ei', 'ao', 'ou', 'an', 'en', 'ang', 'eng', 'ong', 'ia', 'ie', 'iao', 'iu', 'ian', 'in', 'iang', 'ing', 'iong', 'ua', 'uo', 'uai', 'ui', 'uan', 'un', 'uang', 'üe', 'üan', 'ün', 'er'];
   const inis = ['', 'b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's'];
   const sel = LS.get('pyIni', 'b');
-  v.innerHTML = pageHead(t('Pinyin & nada'), t('Ketuk untuk mendengar. Warna nada selalu bersama tanda nada.'), friend('frog', 96), 'var(--sky)') + `
+  v.innerHTML = pageHead(t('Pinyin & nada'), t('Ketuk untuk mendengar. Warna nada selalu bersama tanda nada.'), friend('frog', 96), 'var(--sakura)') + `
   <div class="card c-lav"><h3>${t('Empat nada + netral')}</h3><div class="ptab">${[1, 2, 3, 4].map(n => `<button class="pcell" data-say="${['妈', '麻', '马', '骂'][n - 1]}"><b class="t${n}">${PY.add('ma', n)}</b>${toneSvg(n)}<span class="tiny">${t('nada')} ${n}</span></button>`).join('')}<button class="pcell" data-say="吗"><b class="t0">ma</b><span class="tiny">${t('netral')}</span></button></div></div>
   <div class="sec"><h2>${t('Huruf awal (声母)')}</h2></div>
   <div class="ptab">${D.INI.map(x => `<button class="pcell" data-say="${x[5]}"><b>${x[0]}</b><span class="tiny">${esc(IDN() ? x[1] : x[2])}</span><span class="tiny mute">${esc(IDN() ? x[3] : x[4])}</span><span class="zh">${x[5]}</span></button>`).join('')}</div>
@@ -222,7 +236,7 @@ let hwP = null; const loadHW = () => hwP || (hwP = new Promise((res, rej) => { i
 R.hanzi = (v, ch) => {
   const c = ch || LS.get('hzLast', '你'); LS.set('hzLast', c);
   const strokes = D.STROKES || [];
-  v.innerHTML = pageHead(t('Aksara & goresan'), t('Lihat animasi urutan goresan, lalu tulis dengan jari.'), friend('dragon', 96), 'var(--sakura)') + `
+  v.innerHTML = pageHead(t('Aksara & goresan'), t('Lihat animasi urutan goresan, lalu tulis dengan jari.'), friend('dragon', 96), 'var(--lav)') + `
   <div class="card"><div class="row"><input class="hzi" value="${esc(c)}" maxlength="1" lang="zh-Hans" style="width:90px;font-size:28px;text-align:center" aria-label="${esc(t('Aksara'))}"><button class="btn soft" data-anim>${IC.play} ${t('Animasi')}</button><button class="btn" data-quiz>${IC.pen} ${t('Tulis')}</button>${sayB(c)}</div>
    <div id="hw" style="margin-top:12px"></div><p class="small hwmsg" aria-live="polite"></p>
    <div class="row scroll" style="margin-top:6px">${uniq(W.filter(w => ONE(w) && w.lv === 1).map(w => w.h)).slice(0, 60).map(x => `<a class="chip" href="#/hanzi/${encodeURIComponent(x)}"><span class="zh">${x}</span></a>`).join('')}</div>
@@ -250,14 +264,14 @@ function padInit(cv) { const r = cv.getBoundingClientRect(); const dpr = deviceP
 /* ---------- BACAAN & AUDIO ---------- */
 const txtList = (v, kind) => need('txt').then(() => {
   const src = kind === 'read' ? D.READ : D.LISTEN; const done = LS.get('txtDone', {});
-  v.innerHTML = pageHead(kind === 'read' ? '阅读' : '听力', kind === 'read' ? t('Bacaan pendek per level. Ketuk kata untuk artinya; tombol bukti menyorot kalimat jawaban.') : t('Dialog dan pengumuman pendek. Setiap baris bisa diputar sendiri.'), friend(kind === 'read' ? 'redpanda' : 'mouse', 96), kind === 'read' ? 'var(--peach)' : 'var(--mint)') +
+  v.innerHTML = pageHead(kind === 'read' ? '阅读' : '听力', kind === 'read' ? t('Bacaan pendek per level. Ketuk kata untuk artinya; tombol bukti menyorot kalimat jawaban.') : t('Dialog dan pengumuman pendek. Setiap baris bisa diputar sendiri.'), friend(kind === 'read' ? 'redpanda' : 'mouse', 96), kind === 'read' ? 'var(--mint)' : 'var(--sky)') +
    [1, 2, 3].map(n => `<div class="sec"><h2>HSK ${n}</h2></div><div class="grid">${src.filter(r => r.lv === n).map(r => `<a class="card" href="#/${kind}/${r.id}" style="text-decoration:none;color:inherit"><div class="row">${lv(r.lv)}<span class="sp"></span>${done[r.id] ? `<span class="v">${done[r.id]}/${r.q.length}</span>` : ''}</div><b>${esc(L({ id: r.t[0], en: r.t[1] }))}</b><div class="small zh">${esc(plain(Array.isArray(r.ln[0]) ? r.ln[0][1] : r.ln[0]))}</div></a>`).join('')}</div>`).join('') +
    `<div class="row" style="margin-top:16px"><button class="btn" data-mix>${t('Latihan campuran')}</button></div>`;
   $('[data-mix]', v).onclick = () => { BANK = null; runSession(v, { title: kind === 'read' ? '阅读' : '听力', qs: draw(8, b => b.type === (kind === 'read' ? 'read' : 'listenT') && b.lv <= Math.max(1, +CFG.target || 1)), again: { fn: () => R[kind](v), back: kind } }); };
 });
 const txtView = (v, kind, id) => need('txt').then(() => {
   const src = kind === 'read' ? D.READ : D.LISTEN; const r = src.find(x => x.id === id) || src[0]; const lines = r.ln.map(l => Array.isArray(l) ? l : [null, l]);
-  v.innerHTML = pageHead(esc(L({ id: r.t[0], en: r.t[1] })), lv(r.lv) + ' ' + (kind === 'read' ? '阅读' : '听力'), friend(kind === 'read' ? 'redpanda' : 'mouse', 90), kind === 'read' ? 'var(--peach)' : 'var(--mint)') + `
+  v.innerHTML = pageHead(esc(L({ id: r.t[0], en: r.t[1] })), lv(r.lv) + ' ' + (kind === 'read' ? '阅读' : '听力'), friend(kind === 'read' ? 'redpanda' : 'mouse', 90), kind === 'read' ? 'var(--mint)' : 'var(--sky)') + `
    <div class="row"><button class="btn soft" data-all>${IC.play} ${t('Putar semua')}</button><button class="btn ghost" data-slow>${IC.slow} ${t('Pelan')}</button>${kind === 'listen' ? `<button class="btn ghost" data-show>${IC.eye} ${t('Tampilkan teks')}</button>` : ''}</div>
    <div class="passage" style="margin-top:12px" ${kind === 'listen' ? 'hidden' : ''}>${lines.map((l, i) => `<div class="ln row" data-ln="${i}" style="flex-wrap:nowrap;align-items:center"><div class="sp">${l[0] ? `<b class="small">${esc(l[0])}:</b> ` : ''}${zh(l[1])}<span class="tr" hidden>${esc(L({ id: r.tr[i][0], en: r.tr[i][1] }))}</span></div>${sayB(l[1])}</div>`).join('')}</div>
    <div class="row"><button class="btn ghost" data-tr>${t('Terjemahan')}</button></div>
@@ -320,7 +334,7 @@ Explain everything in ${lang}.`;
 }
 R.speak = v => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const lvl = +CFG.target || 1;
-  v.innerHTML = pageHead(t('Berbicara'), t('Tirukan, rekam, dan bandingkan. Penilaian nada otomatis belum akurat, jadi pakai telingamu sendiri.'), friend('monkey', 96), 'var(--lav)') + `
+  v.innerHTML = pageHead(t('Berbicara'), t('Tirukan, rekam, dan bandingkan. Penilaian nada otomatis belum akurat, jadi pakai telingamu sendiri.'), friend('monkey', 96), 'var(--sakura)') + `
   <div class="card"><h3>${t('Bayangan (shadowing)')}</h3><p class="small">${t('Putar contoh, tirukan segera, lalu rekam dan bandingkan.')}</p>
    <div class="row scroll">${[1, 2, 3].map(n => `<button class="chip ${n === lvl ? 'on' : ''}" data-sl="${n}">HSK ${n}</button>`).join('')}</div><div class="sll"></div></div>
   <div class="card" style="margin-top:12px"><h3>${t('Rekam & bandingkan')}</h3><div class="row"><button class="btn" data-rec>${IC.mic} ${t('Rekam')}</button><button class="btn ghost" data-stop disabled>${IC.stop} ${t('Berhenti')}</button><audio class="aud" controls hidden></audio></div><p class="small recmsg"></p></div>
@@ -343,8 +357,8 @@ R.speak = v => {
 /* ---------- 书写 ---------- */
 const WRITE_TASKS = [[1, ['Tulis 3 kalimat tentang dirimu.', 'Write 3 sentences about yourself.']], [1, ['Tulis jadwalmu besok dengan jam.', 'Write tomorrow\'s schedule with times.']], [2, ['Tulis pesan WeChat mengajak teman makan.', 'Write a WeChat message inviting a friend to eat.']], [2, ['Bandingkan dua musim (pakai 比).', 'Compare two seasons (use 比).']], [3, ['Tulis 80 aksara tentang hobimu (pakai 越来越).', 'Write 80 characters about your hobby (use 越来越).']], [3, ['Ceritakan kejadian lucu (pakai 把 atau 被).', 'Write about a funny incident (use 把 or 被).']]];
 R.write = v => {
-  v.innerHTML = pageHead('书写', t('Susun kalimat, tulis aksara, lalu minta koreksi.'), friend('silkworm', 96), 'var(--lav)') + `
-  <div class="grid"><button class="tile" style="background:var(--sky)" data-m="order"><b>${t('Susun kalimat')}</b><span>${t('8 soal')}</span>${friend('elephant', 50)}</button><button class="tile" style="background:var(--mint)" data-m="write"><b>${t('Tulis aksara (ketik)')}</b><span>${t('8 soal')}</span>${friend('cat', 50)}</button><a class="tile" style="background:var(--sakura)" href="#/hanzi"><b>${t('Tulis dengan jari')}</b><span>${t('urutan goresan')}</span>${friend('dragon', 50)}</a></div>
+  v.innerHTML = pageHead('书写', t('Susun kalimat, tulis aksara, lalu minta koreksi.'), friend('silkworm', 96), 'var(--peach)') + `
+  <div class="grid"><button class="tile" style="--tc:var(--sky)" data-m="order"><b>${t('Susun kalimat')}</b><span>${t('8 soal')}</span>${friend('elephant', 50)}</button><button class="tile" style="--tc:var(--mint)" data-m="write"><b>${t('Tulis aksara (ketik)')}</b><span>${t('8 soal')}</span>${friend('cat', 50)}</button><a class="tile" style="--tc:var(--sakura)" href="#/hanzi"><b>${t('Tulis dengan jari')}</b><span>${t('urutan goresan')}</span>${friend('dragon', 50)}</a></div>
   <div class="card c-peach" style="margin-top:14px"><h3>${t('Menulis bebas + koreksi')}</h3><select class="wt">${WRITE_TASKS.map((p, i) => `<option value="${i}">HSK ${p[0]} · ${esc(L({ id: p[1][0], en: p[1][1] }))}</option>`).join('')}</select>
    <textarea class="wtx" rows="6" lang="zh-Hans" style="margin-top:10px" placeholder="${esc(t('Tulis dalam aksara Mandarin'))}"></textarea><p class="tiny mute wc"></p>
    <button class="btn" data-cp>${t('Salin prompt koreksi')}</button><p class="tiny mute">${t('Tempel prompt ini di Claude. Hasilnya latihan, bukan nilai resmi.')}</p></div>`;
@@ -357,7 +371,7 @@ R.write = v => {
 const HSK_CHECKED = '2026-12-25';
 R.examday = v => {
   const ck = LS.get('examCk', {}); const items = ['Paspor / kartu identitas yang sama dengan saat mendaftar', 'Kartu ujian (准考证) dicetak atau tersimpan', 'Pensil 2B, penghapus (ujian kertas)', 'Datang 30 menit lebih awal', 'Cek lokasi dan rute sehari sebelumnya', 'Tidur cukup dan sarapan', 'Ponsel dimatikan dan disimpan', 'Untuk ujian komputer: latihan mengetik pinyin'];
-  v.innerHTML = pageHead(t('Hari ujian'), `<span class="zh">考试日</span> · ${t('Dicek pada {d}', { d: HSK_CHECKED })}`, friend('turtle', 96), 'var(--lav)') + `
+  v.innerHTML = pageHead(t('Hari ujian'), `<span class="zh">考试日</span> · ${t('Dicek pada {d}', { d: HSK_CHECKED })}`, friend('turtle', 96), 'var(--aqua)') + `
   <div class="card c-sky"><h3>${t('Versi HSK yang berlaku')}</h3><p>${t('Pusat ujian resmi menerbitkan silabus HSK 3.0 pada November 2025. Ujian reguler HSK 3.0 level 1–6 mulai dipakai di seluruh dunia sejak 13 Desember 2026. Beberapa pusat mungkin masih menjalankan format lama untuk sementara, jadi selalu cek pengumuman pusat ujianmu.')}</p>
    <p class="small">${t('Aplikasi ini memakai HSK 3.0 sebagai bawaan. Kamu bisa memilih format HSK 2.0 di Simulasi atau Profil.')}</p></div>
   <div class="sec"><h2>${t('Perbandingan format')}</h2></div>

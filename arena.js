@@ -1,21 +1,21 @@
 'use strict';
 /* Mandarin Cifocus · Arena: 15 permainan, masing-masing dengan teman hewan yang berbeda */
 const GAMES = [
-  { id: 'nada', n: 'Tangkap Nada', fr: 'frog', c: 'var(--sky)', d: 'Dengar suku kata, tangkap nadanya. 45 detik.' },
-  { id: 'kilat', n: 'Kilat Aksara', fr: 'dragon', c: 'var(--lav)', d: 'Arti aksara secepat kilat. 60 detik.' },
-  { id: 'susun', n: 'Susun Kalimat', fr: 'elephant', c: 'var(--mint)', d: 'Ketuk kata sesuai urutan.' },
-  { id: 'dikte', n: 'Dikte Pinyin', fr: 'butterfly', c: 'var(--sakura)', d: 'Dengar, lalu ketik pinyinnya.' },
-  { id: 'salah', n: 'Cari Kesalahan', fr: 'hedgehog', c: 'var(--peach)', d: 'Pilih kalimat yang benar.' },
-  { id: 'pasang', n: 'Pasangkan', fr: 'koi', c: 'var(--sky)', d: 'Cocokkan aksara dengan artinya, atau tanya dengan jawabannya.' },
-  { id: 'kartu', n: 'Kartu Hafalan', fr: 'silkworm', c: 'var(--mint)', d: 'Kartu berulang dengan jeda cerdas.' },
-  { id: 'radikal', n: 'Detektif Radikal', fr: 'fox', c: 'var(--peach)', d: 'Temukan radikal tersembunyi.' },
-  { id: 'gores', n: 'Urutan Goresan', fr: 'deer', c: 'var(--sakura)', d: 'Tulis aksara dengan urutan goresan yang benar.' },
-  { id: 'bilangan', n: 'Kata Bantu Bilangan', fr: 'goat', c: 'var(--lav)', d: '一 ＿ 书? Pilih kata bantunya.' },
-  { id: 'angka', n: 'Telinga Angka', fr: 'mouse', c: 'var(--sky)', d: 'Angka, harga, nomor telepon.' },
-  { id: 'kembar', n: 'Aksara Kembar', fr: 'cat', c: 'var(--mint)', d: 'Bedakan aksara yang mirip.' },
-  { id: 'balap', n: 'Balap lawan Monyet', fr: 'monkey', c: 'var(--peach)', d: 'Jawab lebih cepat dari Monyet!' },
-  { id: 'cepat', n: 'Baca Cepat', fr: 'redpanda', c: 'var(--lav)', d: 'Teks pendek, waktu terbatas.' },
-  { id: 'ucap', n: 'Ucapkan', fr: 'otter', c: 'var(--sakura)', d: 'Ucapkan kata; ponsel mencoba mengenalinya.' }
+  { id: 'nada', n: 'Tangkap Nada', fr: 'frog', c: 340, d: 'Dengar suku kata, tangkap nadanya. 45 detik.' },
+  { id: 'kilat', n: 'Kilat Aksara', fr: 'dragon', c: 262, d: 'Arti aksara secepat kilat. 60 detik.' },
+  { id: 'susun', n: 'Susun Kalimat', fr: 'elephant', c: 152, d: 'Ketuk kata sesuai urutan.' },
+  { id: 'dikte', n: 'Dikte Pinyin', fr: 'butterfly', c: 205, d: 'Dengar, lalu ketik pinyinnya.' },
+  { id: 'salah', n: 'Cari Kesalahan', fr: 'hedgehog', c: 312, d: 'Pilih kalimat yang benar.' },
+  { id: 'pasang', n: 'Pasangkan', fr: 'koi', c: 186, d: 'Cocokkan aksara dengan artinya, atau tanya dengan jawabannya.' },
+  { id: 'kartu', n: 'Kartu Hafalan', fr: 'silkworm', c: 286, d: 'Kartu berulang dengan jeda cerdas.' },
+  { id: 'radikal', n: 'Detektif Radikal', fr: 'fox', c: 228, d: 'Temukan radikal tersembunyi.' },
+  { id: 'gores', n: 'Urutan Goresan', fr: 'deer', c: 355, d: 'Tulis aksara dengan urutan goresan yang benar.' },
+  { id: 'bilangan', n: 'Kata Bantu Bilangan', fr: 'goat', c: 248, d: '一 ＿ 书? Pilih kata bantunya.' },
+  { id: 'angka', n: 'Telinga Angka', fr: 'mouse', c: 196, d: 'Angka, harga, nomor telepon.' },
+  { id: 'kembar', n: 'Aksara Kembar', fr: 'cat', c: 326, d: 'Bedakan aksara yang mirip.' },
+  { id: 'balap', n: 'Balap lawan Monyet', fr: 'monkey', c: 140, d: 'Jawab lebih cepat dari Monyet!' },
+  { id: 'cepat', n: 'Baca Cepat', fr: 'redpanda', c: 272, d: 'Teks pendek, waktu terbatas.' },
+  { id: 'ucap', n: 'Ucapkan', fr: 'otter', c: 170, d: 'Ucapkan kata; ponsel mencoba mengenalinya.' }
 ];
 const gstat = () => LS.get('games', { n: 0, best: {} });
 function gameEnd(id, score, extra) { const g = gstat(); g.n++; if (score > (g.best[id] || 0)) g.best[id] = score; LS.set('games', g); today().game++; saveST(); markActive(); }
@@ -24,12 +24,12 @@ R.arena = v => {
   v.innerHTML = pageHead(t('Arena'), t('Level {l} · {x} XP', { l: lvN, x: ST.xp }), tt({ size: 110, eyes: 'star', mouth: 'laugh', props: ['trophy'], armL: 150 }), 'var(--peach)') + `
   <div class="card"><div class="row"><b>${t('Menuju level {n}', { n: lvN + 1 })}</b><span class="sp"></span><span class="small">${ST.xp - prev}/${next - prev}</span></div><div class="bar"><i style="width:${(ST.xp - prev) / (next - prev) * 100}%"></i></div></div>
   <a class="card c-lav row" href="#/daily" style="margin-top:12px;text-decoration:none;color:inherit;align-items:center">${scene('flag', 80)}<div class="sp"><h3>${t('Tantangan harian')}</h3><p class="small">${LS.get('dailyDone', '') === dkey() ? t('Sudah selesai hari ini') : t('10 soal, sama untuk hari ini')}</p></div></a>
-  <div class="grid" style="margin-top:12px">${GAMES.map(x => `<a class="tile" href="#/game/${x.id}" style="background:${x.c};min-height:140px"><b>${esc(t(x.n))}</b><span>${esc(t(x.d))}</span>${g.best[x.id] ? `<span class="small"><b>${t('Rekor')}: ${g.best[x.id]}</b></span>` : ''}${friend(x.fr, 60)}</a>`).join('')}</div>
+  <div class="grid" style="margin-top:12px">${GAMES.map(x => `<a class="tile hue" href="#/game/${x.id}" style="--h:${x.c};min-height:140px"><b>${esc(t(x.n))}</b><span>${esc(t(x.d))}</span>${g.best[x.id] ? `<span class="small"><b>${t('Rekor')}: ${g.best[x.id]}</b></span>` : ''}${friend(x.fr, 60)}</a>`).join('')}</div>
   <div class="sec"><h2>${t('Lencana')}</h2><span class="sp"></span><a class="small" href="#/progress">${t('Lihat semua')}</a></div>
   <div class="row">${badgesGot().map(b => friend(b[3], 46)).join('') || `<p class="small">${t('Lencana pertama menunggumu.')}</p>`}</div>`;
 };
 R.game = (v, id) => need('txt').then(() => { BANK = null; const gm = GAMES.find(x => x.id === id) || GAMES[0]; (GM[gm.id] || GM.kilat)(v, gm); });
-const gameHead = (gm, extra) => pageHead(esc(t(gm.n)), esc(t(gm.d)), friend(gm.fr, 90), gm.c) + (extra || '');
+const gameHead = (gm, extra) => pageHead(esc(t(gm.n)), esc(t(gm.d)), friend(gm.fr, 90), 'var(--peach)').replace('class="phead s-peach"', `class="phead s-peach hue" style="--h:${gm.c}"`) + (extra || '');
 /* permainan berbasis sesi biasa */
 const sessGame = (pick2, n = 8) => (v, gm) => { const qs = pick2(n); runSession(v, { title: t(gm.n), qs, onDone: r => gameEnd(gm.id, r.c), again: { fn: () => R.game(v, gm.id), back: 'arena' } }); };
 const lv0 = () => Math.max(1, +CFG.target || 1);
@@ -92,9 +92,17 @@ const GM = {
     const show = () => {
       if (i >= due.length) { gameEnd(gm.id, good); addXP(good * 3); return v.innerHTML = gameHead(gm, `<div class="card c-mint" style="text-align:center">${scene('reading', 130)}<h2>${due.length ? t('Semua kartu hari ini selesai!') : t('Belum ada kartu yang jatuh tempo hari ini.')}</h2><p>${t('Ketuk kata mana pun lalu “Tambah ke kartu hafalan” untuk menambah kartu.')}</p><p class="small">${t('{n} kartu di dek', { n: Object.keys(LS.get('srs', {})).length })}</p><a class="btn" href="#/arena">${t('Kembali ke Arena')}</a></div>`); }
       const [k, x] = due[i]; const w = WK(k);
-      v.innerHTML = gameHead(gm, `<p class="small">${i + 1}/${due.length}</p><div class="card" style="text-align:center;min-height:240px"><div style="font-size:64px" class="fq">${zhPlain(w.h)}</div><div class="back" hidden>${hz(w.h, w.p, 'big')}<p class="wpm">${esc(mean(w))}</p>${w.ex ? `<div>${zh(w.ex)}</div>` : ''}</div><button class="btn soft" data-flip>${t('Balik kartu')}</button></div><div class="row grade" hidden style="margin-top:12px"><button class="btn ghost" data-g="0">${t('Lupa')}</button><button class="btn soft" data-g="1">${t('Sulit')}</button><button class="btn" data-g="2">${t('Ingat')}</button><button class="btn" data-g="3">${t('Mudah')}</button></div>`);
-      $('[data-flip]', v).onclick = e => { $('.fq', v).hidden = true; $('.back', v).hidden = false; $('.grade', v).hidden = false; e.target.hidden = true; say(w.h); sfx('flip'); };
-      $$('[data-g]', v).forEach(b => b.onclick = () => { const g2 = +b.dataset.g; const s = LS.get('srs', {}); const c = s[k]; c.e = Math.max(1.3, c.e + [-.3, -.15, 0, .15][g2]); c.i = g2 === 0 ? 0 : c.i === 0 ? 1 : Math.round(c.i * c.e * (g2 === 3 ? 1.3 : g2 === 1 ? .7 : 1)); const nd = new Date(); nd.setDate(nd.getDate() + Math.max(g2 === 0 ? 0 : 1, c.i)); c.d = dkey(nd); LS.set('srs', s); if (g2 >= 2) good++; record({ skill: 'vocab', w, key: 'mean:' + k, why: whyWord(w) }, g2 >= 2); i++; show(); });
+      v.innerHTML = gameHead(gm, `<p class="small"><b>${i + 1}/${due.length}</b> · ${t('Ketuk kartu untuk membalik, lalu geser: kanan = ingat, kiri = lupa.')}</p>
+        <div class="flip s-mint"><div class="fin"><div class="face"><div><div style="font-size:72px" class="zh">${zhPlain(w.h)}</div><p class="small mute">${t('Balik kartu')}</p></div></div><div class="face back"><div>${hz(w.h, w.p, 'big')}<p class="wpm">${esc(mean(w))}</p>${w.ex ? `<div>${zh(w.ex, { cls: 'nopop' })}</div>` : ''}</div></div></div></div>
+        <div class="swipehint"><span>‹ ${t('Lupa')}</span><span>${t('Ingat')} ›</span></div>
+        <div class="row grade" style="margin-top:6px;justify-content:center"><button class="btn ghost" data-g="0">${t('Lupa')}</button><button class="btn soft" data-g="1">${t('Sulit')}</button><button class="btn" data-g="2">${t('Ingat')}</button><button class="btn pink" data-g="3">${t('Mudah')}</button></div>`);
+      const card = $('.flip', v); let flipped = false;
+      const doFlip = () => { if (flipped) return; flipped = true; card.classList.add('on'); say(w.h); sfx('flip'); };
+      card.onclick = doFlip;
+      const grade = g2 => { if (!flipped) { doFlip(); return; } const s2 = LS.get('srs', {}); const c = s2[k]; c.e = Math.max(1.3, c.e + [-.3, -.15, 0, .15][g2]); c.i = g2 === 0 ? 0 : c.i === 0 ? 1 : Math.round(c.i * c.e * (g2 === 3 ? 1.3 : g2 === 1 ? .7 : 1)); const nd = new Date(); nd.setDate(nd.getDate() + Math.max(g2 === 0 ? 0 : 1, c.i)); c.d = dkey(nd); LS.set('srs', s2); if (g2 >= 2) { good++; sparkle(card, 10); } record({ skill: 'vocab', w, key: 'mean:' + k, why: whyWord(w) }, g2 >= 2);
+        card.classList.add(g2 >= 2 ? 'swr' : 'swl'); sfx(g2 >= 2 ? 'ok' : 'tap'); i++; setTimeout(show, 330); };
+      swipe(card, { ready: () => flipped, right: () => grade(2), left: () => grade(0) });
+      $$('[data-g]', v).forEach(b => b.onclick = () => grade(+b.dataset.g));
     };
     show();
   },

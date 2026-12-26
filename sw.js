@@ -1,7 +1,7 @@
 /* Mandarin Cifocus · service worker. Hanya menghapus cache miliknya sendiri (awalan mcf-) dan cache lama aplikasi Mandarin ini. */
-const CACHE = 'mcf-v1';
+const CACHE = 'mcf-v2';
 const OLD_MANDARIN = ['zhongwen-v1', 'zhongwen-v1-ext'];
-const FILES = ['./', 'index.html', 'app.css', 'core.js', 'art.js', 'data-v1.js', 'data-v2.js', 'data-v3.js', 'data-x.js', 'data-les.js', 'data-les2.js', 'data-txt.js', 'data-ui.js', 'bank.js', 'pages.js', 'prof.js', 'arena.js', 'sim.js', 'boot.js', 'lab.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const FILES = ['./', 'index.html', 'app.css', 'core.js', 'art.js', 'data-v1.js', 'data-v2.js', 'data-v3.js', 'data-x.js', 'data-les.js', 'data-les2.js', 'data-txt.js', 'data-ui.js', 'bank.js', 'pages.js', 'prof.js', 'arena.js', 'sim.js', 'fx.js', 'boot.js', 'lab.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const EXT = 'mcf-ext-v1';
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => (k.startsWith('mcf-') && k !== CACHE && k !== EXT) || OLD_MANDARIN.includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

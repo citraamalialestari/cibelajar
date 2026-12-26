@@ -128,20 +128,21 @@ function runSession(v, o) {
   const show = () => {
     const q = qs[i]; answered = false;
     wrap.innerHTML = `<div class="qcard ${q.kind === 'listenT' ? 'listen' : ''}">
-      <div class="qhead"><span>${esc(o.title || t('Latihan'))}</span><span class="qmini">${tt({ size: 46, eyes: 'open', mouth: 'smile' })}</span><span dir="ltr">${i + 1} / ${qs.length}</span></div>
-      <div class="qbar"><i style="width:${i / qs.length * 100}%"></i></div>
+      <div class="qhead"><span>${esc(o.title || t('Latihan'))}</span><span class="qmini">${tt({ size: 50, eyes: 'open', mouth: 'smile' })}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span dir="ltr">${i + 1} / ${qs.length}</span><button class="qsfx ${CFG.sfx ? '' : 'off'}" type="button" data-sfx aria-label="${esc(t('Efek suara lembut'))}">${IC.vol}</button></span></div>
+      <div class="qbar"><i style="width:${Math.max(0, i - 1) / qs.length * 100}%" data-w="${i / qs.length * 100}%"></i></div>
       <div class="qtag">${q.lv ? lv(q.lv) : ''}<span>${esc(t(TYPE_NAME[q.type] || q.type))}</span>${q.gen ? `<span class="lv">${t('acak tanpa batas')}</span>` : ''}</div>
       <div class="qins">${esc(q.ins || '')}</div>${q.body || ''}
       <div class="ansarea"></div><div class="fb" aria-live="polite"></div></div>`;
-    const area = $('.ansarea', wrap);
+    const area = $('.ansarea', wrap); animBars(wrap);
+    $('[data-sfx]', wrap).onclick = e => { CFG.sfx = !CFG.sfx; saveCfg(); e.currentTarget.classList.toggle('off', !CFG.sfx); if (CFG.sfx) sfx('tap'); toast(CFG.sfx ? t('Efek suara lembut') + ' ✓' : t('Efek suara lembut') + ' ✕'); };
     if (q.opts) { area.innerHTML = `<div class="opts ${q.c2 || q.opts.length === 2 ? 'c2' : ''}">${q.opts.map(x => `<button class="opt" data-v="${x.v}">${x.h}</button>`).join('')}</div>`; area.querySelectorAll('.opt').forEach(b => b.onclick = () => { if (answered) return; const x = q.opts.find(y => y.v === b.dataset.v); mark(x.ok, b); }); }
-    else if (q.tones) { area.innerHTML = `<div class="tq">${[1, 2, 3, 4].map(n => `<button data-t="${n}" aria-label="${t('nada')} ${n}">${toneSvg(n)}<span>${PY.add('a', n)} · ${n}</span></button>`).join('')}</div>`; area.querySelectorAll('.tq button').forEach(b => b.onclick = () => { if (answered) return; const ok = +b.dataset.t === q.tones; b.classList.add(ok ? 'ok' : 'no'); if (!ok) area.querySelector(`[data-t="${q.tones}"]`).classList.add('ok'); mark(ok, null); }); }
+    else if (q.tones) { area.innerHTML = `<div class="tq">${[1, 2, 3, 4].map(n => `<button data-t="${n}" aria-label="${t('nada')} ${n}">${toneSvg(n)}<span>${PY.add('a', n)} · ${n}</span></button>`).join('')}</div>`; area.querySelectorAll('.tq button').forEach(b => b.onclick = () => { if (answered) return; const ok = +b.dataset.t === q.tones; b.classList.add(ok ? 'ok' : 'no'); const rb = area.querySelector(`[data-t="${q.tones}"]`); if (!ok) rb.classList.add('ok', 'reveal2'); else b.classList.add('pick'); toneAnim($('.tone-svg', rb)); if (q.say) setTimeout(() => say(q.say), 300); mark(ok, ok ? b : null); }); }
     else if (q.order) { const picked = []; const draw2 = () => { area.innerHTML = `<div class="ans">${picked.map((x, j) => `<button class="seg" data-j="${j}">${esc(x)}</button>`).join('')}</div><div class="pool">${shuffleOnce(q).map((x, j) => picked.includes(x) && countIn(picked, x) >= countIn(q.order, x) ? '' : `<button class="seg" data-p="${esc(x)}">${esc(x)}</button>`).join('')}</div><div class="row"><button class="btn" data-chk ${picked.length === q.order.length ? '' : 'disabled'}>${t('Periksa')}</button><button class="btn ghost" data-clr>${t('Ulangi')}</button></div>`;
         area.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { if (answered) return; picked.push(b.dataset.p); sfx('tap'); draw2(); });
         area.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { if (answered) return; picked.splice(+b.dataset.j, 1); draw2(); });
         $('[data-clr]', area).onclick = () => { if (answered) return; picked.length = 0; draw2(); };
-        $('[data-chk]', area).onclick = () => { if (answered) return; mark(picked.join('') === q.order.join(''), null); }; };
-      draw2(); }
+        $('[data-chk]', area).onclick = () => { if (answered) return; const ok2 = picked.join('') === q.order.join(''); $('.ans', area).classList.add(ok2 ? 'okans' : 'noans'); mark(ok2, ok2 ? $('.ans', area) : null); }; };
+      draw2(); dragSegs(area, { locked: () => answered, add: (w, k) => { picked.splice(k, 0, w); draw2(); }, move: (a, b) => { const [w] = picked.splice(a, 1); picked.splice(b > a ? b - 1 : b, 0, w); draw2(); }, remove: k => { picked.splice(k, 1); draw2(); } }); }
     else if (q.input) { area.innerHTML = `<input class="tin" ${q.input === 'num' ? 'inputmode="numeric"' : q.input === 'py' ? 'autocapitalize="off" autocorrect="off" spellcheck="false"' : 'lang="zh-Hans"'} placeholder="${esc(q.input === 'py' ? t('ketik pinyin, mis. ni3 hao3 atau nǐ hǎo') : q.input === 'num' ? '123' : t('ketik aksara'))}" aria-label="${esc(t('Jawaban'))}">
       ${q.input === 'py' ? `<div class="kbtones">${[1, 2, 3, 4].map(n => `<button data-tn="${n}" type="button">${PY.add('a', n)}</button>`).join('')}<button data-tn="v" type="button">ü</button></div>` : ''}
       ${q.input === 'hz' ? `<p class="tiny mute">${t('Belum punya papan ketik Mandarin? Lihat panduan di Belajar → Mengetik Mandarin di iPhone.')}</p>` : ''}
@@ -160,16 +161,18 @@ function runSession(v, o) {
   const countIn = (a, x) => a.filter(y => y === x).length;
   const mark = (ok, btn, near) => {
     answered = true; const q = qs[i]; SEEN.add(q.key);
-    if (q.opts) wrap.querySelectorAll('.opt').forEach(b => { const x = q.opts.find(y => y.v === b.dataset.v); b.disabled = true; if (x.ok) b.classList.add('ok'); else if (b === btn) b.classList.add('no'); });
+    if (q.opts) wrap.querySelectorAll('.opt').forEach(b => { const x = q.opts.find(y => y.v === b.dataset.v); b.disabled = true; if (x.ok) b.classList.add('ok', ok ? 'pick' : 'reveal2'); else if (b === btn) b.classList.add('no'); });
     if (ok) { right++; combo++; best = Math.max(best, combo); const g = near ? 5 : 10 + Math.min(combo, 5); xp += g; sfx('ok'); } else { combo = 0; sfx('no'); }
     record(q, ok && !near);
     log.push({ q, ok });
-    $('.qmini', wrap).innerHTML = tt({ size: 46, eyes: ok ? (combo >= 3 ? 'star' : 'happy') : 'teary', mouth: ok ? 'laugh' : 'unsure', ears: ok ? 'perk' : 'droop', jump: ok ? 4 : 0 });
+    $('.qmini', wrap).innerHTML = tt({ size: 50, eyes: ok ? (combo >= 3 ? 'star' : 'happy') : 'teary', mouth: ok ? 'laugh' : 'unsure', brows: ok ? '' : 'worried', ears: near ? 'fold' : ok ? 'perk' : 'droop', armL: ok ? 150 : 12, armR: ok ? 150 : 12, props: ok && combo >= 5 ? ['sparkles'] : [], cls: ok ? 'cheer' : 'wiggle' });
+    if (ok) { sparkle(btn || $('.qmini', wrap), combo >= 5 ? 16 : 10); comboFx(combo); }
     const fb = $('.fb', wrap); const showAns = !ok || near;
     const ansTxt = q.input === 'py' ? pyH(q.target) : q.input ? `<span class="zh">${esc(q.target)}</span>` : q.order ? zh(q.after || q.order.join(' ')) : '';
     fb.className = 'fb on ' + (near ? 'near' : ok ? 'good' : 'bad');
-    fb.innerHTML = `<b class="h">${near ? t('Hampir! Hurufnya benar, tambahkan nadanya.') : ok ? pick([t('Benar!'), t('Bagus sekali!'), t('Tepat!'), t('Hebat!')]) + ' ' + pick(['对！', '很好！', '真棒！']) : t('Belum tepat, tidak apa-apa.')}</b>
-      ${showAns && ansTxt ? `<p>${t('Jawaban')}: ${ansTxt}</p>` : ''}<p>${esc(L(q.why))}</p>
+    const coach = ok ? '' : `<div class="fbrow">${scene(near ? 'thinking' : pick(['fight', 'umbrella', 'tea']), 64)}<div>`;
+    fb.innerHTML = coach + `<b class="h">${near ? t('Hampir! Hurufnya benar, tambahkan nadanya.') : ok ? pick([t('Benar!'), t('Bagus sekali!'), t('Tepat!'), t('Hebat!')]) + ' ' + pick(['对！', '很好！', '真棒！']) : t('Belum tepat, tidak apa-apa.')}</b>
+      ${showAns && ansTxt ? `<p>${t('Jawaban')}: ${ansTxt}</p>` : ''}<p>${esc(L(q.why))}</p>${ok ? '' : '</div></div>'}
       ${q.after && !q.order ? `<div class="exl">${zh(q.after, { cls: 'nopop' })}${sayB(q.after)}</div>` : ''}
       ${q.ev != null && q.txt ? `<div class="row"><button class="btn soft" data-ev>${IC.bulb} ${t('Tunjukkan bukti')}</button>${q.trans ? `<button class="btn ghost" data-trans>${t('Terjemahan')}</button>` : ''}</div><div class="transbox"></div>` : ''}
       <div class="row" style="margin-top:10px"><button class="btn wide" data-next>${i + 1 < qs.length ? t('Lanjut') : t('Selesai')}</button></div>`;
@@ -193,7 +196,7 @@ function applyTone(val, tn) {
   if (!sg) return val.slice(0, -run.length) + PY.add(base, +tn);
   const [a] = sg[sg.length - 1]; const keep = [...run].slice(0, a).join(''); return val.slice(0, -run.length) + keep + PY.add(base.slice(a), +tn);
 }
-const toneSvg = n => { const P = { 1: 'M8 10 H72', 2: 'M8 34 L72 8', 3: 'M8 18 Q32 46 46 40 T72 10', 4: 'M8 6 L72 40' }; return `<svg viewBox="0 0 80 46" class="tone-svg" aria-hidden="true"><path d="M4 42 H76" stroke="var(--line)" stroke-width="2"/><path d="${P[n]}" fill="none" stroke="var(--t${n})" stroke-width="6" stroke-linecap="round"/></svg>`; };
+const toneSvg = n => { const P = { 1: 'M8 10 H72', 2: 'M8 34 L72 8', 3: 'M8 18 Q32 46 46 40 T72 10', 4: 'M8 6 L72 40' }; return `<svg viewBox="0 0 80 46" class="tone-svg" aria-hidden="true"><path d="M4 42 H76" stroke="var(--line)" stroke-width="2"/><path class="tl" d="${P[n]}" fill="none" stroke="var(--t${n})" stroke-width="6" stroke-linecap="round"/><circle class="tdot" r="6" fill="var(--t${n})" style="offset-path:path('${P[n]}')"/></svg>`; };
 /* catat statistik & lentera kesalahan */
 function record(q, ok) {
   ST.n++; if (ok) ST.c++; const sk = ST.sk[q.skill] || (ST.sk[q.skill] = { n: 0, c: 0 }); sk.n++; if (ok) sk.c++;
@@ -217,15 +220,16 @@ const TIERS = [
 ];
 function celebrate(r, again) {
   const tier = TIERS.find(x => r.acc >= x.min - 1e-9); const last = LS.get('lastScene', ''); let sc = pick(tier.sc.filter(s => s !== last)); LS.set('lastScene', sc);
-  const c = el(`<div id="celeb" style="background:${tier.bg}" role="dialog" aria-modal="true"><div><div class="tt">${scene(sc, 190)}</div>
+  const ti = TIERS.indexOf(tier); const c = el(`<div id="celeb" style="background:${tier.bg}" role="dialog" aria-modal="true"><div><div class="tt">${scene(sc, 200)}</div>
+    <span class="tierchip">${'★'.repeat(5 - ti)}${'☆'.repeat(ti)}</span>
     <p class="zh" style="font-size:30px;margin:6px 0 0">${hz(tier.zh.replace('！', ''), tier.p.replace('!', ''))}！</p>
     <h1>${esc(t(tier.t))}</h1>
     <div class="cstats"><div><b data-xp>0</b><span>XP</span></div><div><b>${Math.round(r.acc * 100)}%</b><span>${t('akurasi')}</span></div><div><b>${streak()}</b><span>${t('hari beruntun')}</span></div></div>
     <p class="small">${t('{c} dari {n} benar', { c: r.c, n: r.n })}${r.best >= 3 ? ' · ' + t('kombo terbaik {b}', { b: r.best }) : ''}</p>
     <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-go>${t('Lanjut')}</button>${again ? `<button class="btn ghost" data-again>${t('Main lagi')}</button>` : ''}</div></div></div>`);
   document.body.appendChild(c); sfx('win');
-  if (r.acc >= .7 && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const cf = el('<div class="confetti"></div>'); const cols = ['#F9D9E3', '#DED6F5', '#D3E6F8', '#D3F0E3', '#FBE1D8', '#B9AAF0']; for (let k = 0; k < 40; k++) { const i2 = document.createElement('i'); i2.style.left = Math.random() * 100 + '%'; i2.style.background = pick(cols); i2.style.animationDuration = (2 + Math.random() * 2) + 's'; i2.style.animationDelay = Math.random() * .8 + 's'; cf.appendChild(i2); } c.appendChild(cf); }
-  const xb = $('[data-xp]', c); let k = 0; const step = Math.max(1, Math.ceil(r.xp / 30)); const iv = setInterval(() => { k = Math.min(r.xp, k + step); xb.textContent = '+' + k; if (k >= r.xp) clearInterval(iv); }, 30);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const cf = el('<div class="confetti"></div>'); const cols = ['#F5B5CB', '#C9B8F2', '#AFD3F7', '#A9E3C9', '#F9C3AE', '#E3B5EA', '#FFFFFF']; for (let k = 0; k < 56; k++) { const i2 = document.createElement('i'); i2.style.left = Math.random() * 100 + '%'; i2.style.background = pick(cols); i2.style.animationDuration = (2 + Math.random() * 2) + 's'; i2.style.animationDelay = Math.random() * .8 + 's'; cf.appendChild(i2); } c.appendChild(cf); }
+  const xb = $('[data-xp]', c); const iv = 0; setTimeout(() => countUp(xb, r.xp, 1100, '+'), 350); setTimeout(() => sparkle(xb, 12), 1400);
   $('[data-go]', c).onclick = () => { c.remove(); clearInterval(iv); if (again && again.back) go(again.back); else route(); };
   const ag = $('[data-again]', c); if (ag) ag.onclick = () => { c.remove(); clearInterval(iv); again.fn(); };
 }

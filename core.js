@@ -317,12 +317,20 @@ function route() {
   RID++; stopSay(); closeSheet(); if (cleanup) { try { cleanup(); } catch (e) {} cleanup = null; }
   const raw = location.hash.replace(/^#\/?/, '') || 'home'; const [name, ...args] = raw.split('/');
   const fn = R[name] || R.home; curRoute = R[name] ? name : 'home';
-  const v = $('#view'); v.innerHTML = ''; v.className = 'view v-' + curRoute; window.scrollTo(0, 0);
-  $$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.r === curRoute || (a.dataset.r === 'learn' && !MAIN.includes(curRoute) && curRoute !== 'profile')));
-  const back = !MAIN.includes(curRoute);
+  const v = $('#view'); v.innerHTML = ''; v.className = 'view v-' + curRoute + ' s-' + (SEC_OF[curRoute] || 'lav'); window.scrollTo(0, 0);
+  void v.offsetWidth; v.classList.add('enter');
+  const PARENT = { game: 'arena', daily: 'practice', review: 'practice', journal: 'progress', placement: 'practice', exam: 'sim', garden: 'progress', plan: 'progress', profile: 'home' };
+  const tab = MAIN.includes(curRoute) ? curRoute : PARENT[curRoute] || 'learn';
+  $$('#tabbar a').forEach(a => a.classList.toggle('on', a.dataset.r === tab));
+  const back = !MAIN.includes(curRoute); v.classList.toggle('hasback', back);
   try { const r = fn(v, ...args.map(decodeURIComponent)); if (r && r.then) r.catch(err => { console.error(err); v.innerHTML = `<div class="card note">${t('Bagian ini gagal dimuat. Coba buka lagi saat online.')}</div>`; }); } catch (e) { console.error(e); v.innerHTML = `<div class="card note">${t('Bagian ini gagal dimuat. Coba buka lagi saat online.')}</div>`; }
-  if (back) v.prepend(el(`<div class="backbar"><button class="backb" aria-label="${esc(t('Kembali'))}" onclick="history.length>1?history.back():go('home')">${IC.back}</button></div>`));
+  const bb = $('#backb'); if (bb) { bb.classList.toggle('on', back); bb.setAttribute('aria-label', t('Kembali')); if (!bb.firstChild) bb.innerHTML = IC.back; }
 }
 window.addEventListener('hashchange', route);
 /* header halaman dengan ilustrasi */
-function pageHead(title, sub, art, color) { return `<header class="phead" style="--ph:${color || 'var(--lav)'}"><div class="phtx"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="phart">${art || ''}</div></header>`; }
+/* warna tiap bagian: kartu, papan kepala, dan bar ikut warna ini */
+const SEC_OF = { home: 'lav', learn: 'mint', track: 'orchid', lesson: 'lav', lessonq: 'lav', vocab: 'mint', pinyin: 'sakura', hanzi: 'lav', read: 'mint', listen: 'sky', story: 'lav', speak: 'sakura', write: 'peach', examday: 'aqua', lab: 'sky', practice: 'sakura', daily: 'lav', review: 'peach', journal: 'peach', progress: 'aqua', garden: 'mint', plan: 'lav', placement: 'mint', profile: 'sakura', arena: 'peach', game: 'peach', sim: 'sky', exam: 'sky' };
+function pageHead(title, sub, art, color) {
+  const k = (String(color || '').match(/--(\w+)/) || [, 'lav'])[1].replace(/L$/, '');
+  const v = $('#view'); if (v) { v.className = v.className.replace(/\bs-\w+/g, '').trim() + ' s-' + k; }
+  return `<header class="phead s-${k}"><div class="phtx"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div><div class="phart">${art || ''}</div></header>`; }
