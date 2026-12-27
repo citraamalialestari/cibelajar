@@ -1,3 +1,4 @@
+<!-- © 2026 CAL -->
 # Mandarin Cifocus — Cara pasang (upgrade dari aplikasi Mandarin lama)
 
 Repo dan alamat GitHub Pages-mu **tetap sama**. Kamu cukup mengganti isi foldernya.
@@ -42,10 +43,13 @@ Animasi urutan goresan memakai pustaka Hanzi Writer (MIT) dengan data Make Me a 
 Supaya semuanya tersedia offline: **Belajar → Aksara & goresan → Unduh semua data goresan HSK 1–3 untuk offline** (sekali saja, saat ada Wi-Fi).
 
 ## 7. Keamanan data
-- Semua data aplikasi ini memakai awalan `mcf_`, cache bernama `mcf-v1` (dan `mcf-ext-v1` untuk data goresan).
+- Semua data aplikasi ini memakai awalan `mcf_`, cache bernama `mcf-v4` (dan `mcf-ext-v1` untuk data goresan).
 - Service worker hanya menghapus cache berawalan `mcf-` dan cache lama aplikasi Mandarin ini (`zhongwen-v1`, `zhongwen-v1-ext`). Cache IELTS (`ielts2-`), Jerman (`dcf-`), dan Prancis (`fcf-`) tidak disentuh.
 - Tombol **Hapus data aplikasi ini** di Profil hanya menghapus kunci `mcf_`.
 - Tanpa akun, tanpa server, tanpa pelacak. Buat cadangan dari **Progres → Unduh cadangan**.
 
 ## Update berikutnya
 Update selanjutnya hanya berisi file yang baru atau berubah. Unggah dengan cara yang sama (satu commit), tunggu 2–3 menit, buka saat online, tutup, lalu buka lagi.
+
+## Hak cipta
+Mandarin Cifocus © 2026 CAL. Bukan open source. Aturannya ada di berkas `LICENSE`; jangan hapus berkas itu dari repo.

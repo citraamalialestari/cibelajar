@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · Simulasi HSK 1–3 (format 3.0 bawaan, 2.0 opsional). Semua soal ditulis/dirakit sendiri, bukan soal resmi. Skor hanyalah perkiraan. */
 const SIMFMT = {

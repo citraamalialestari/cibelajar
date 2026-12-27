@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · ilustrasi SVG buatan sendiri: Tuantuan (团团) si kelinci bulan, teman-temannya, taman bulan, fase bulan, dan gambar kata. */
 const INK = '#3F3866', MILK = '#FFFDF8', PINK = '#F5B5CB', CHEEK = '#F49BBA', LILAC = '#C9B8F2', LILAC2 = '#9F89E0', SKY = '#AFD3F7', MINT = '#A9E3C9', PEACH = '#F9C3AE', SILVER = '#CBD6EE';

@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · Arena: 15 permainan, masing-masing dengan teman hewan yang berbeda */
 const GAMES = [

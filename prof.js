@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
 /* Mandarin Cifocus · Latihan, Progres, Tamanku, rencana, tes penempatan, Profil, cadangan */
@@ -36,7 +37,7 @@ R.review = v => {
    <div class="row"><button class="btn" data-go ${dark.length ? '' : 'disabled'}>${IC.play} ${t('Ulangi {n} lentera', { n: Math.min(10, dark.length) })}</button></div>
    <div class="row" style="margin-top:12px">${es.slice(0, 60).map(([k, x]) => { const w = x.w ? WK(x.w) : null; return `<div class="lan">${lanternSvg(x.lit)}<span class="zh">${w ? esc(w.h) : '·'}</span></div>`; }).join('') || `<div class="card c-peach daycard" style="width:100%">${scene('lantern', 84)}<p style="margin:0">${t('Belum ada lentera. Kesalahan nanti muncul di sini, dan itu wajar.')}</p></div>`}</div>
    <a class="btn soft" href="#/journal" style="margin-top:12px">${t('Buka jurnal kesalahan')}</a>`;
-  const b = $('[data-go]', v); if (b) b.onclick = () => need('txt').then(() => { const qs = []; dark.slice(0, 14).forEach(([k, x]) => { const bk = bank().find(y => y.key === x.k); const q = bk ? build(bk) : null; if (q) qs.push(q); }); runSession(v, { title: t('Lentera kesalahan'), qs: qs.slice(0, 10), again: { fn: () => R.review(v), back: 'review' } }); });
+  const b = $('[data-go]', v); if (b) b.onclick = () => need('txt').then(() => { const qs = []; dark.slice(0, 14).forEach(([k, x]) => { const bk = bank().find(y => y.key === x.k); const q = bk ? build(bk) : sayFromKey(x.k); if (q) qs.push(q); }); runSession(v, { title: t('Lentera kesalahan'), qs: qs.slice(0, 10), again: { fn: () => R.review(v), back: 'review' } }); });
 };
 const lanternSvg = lit => `<svg viewBox="0 0 40 52" width="40" height="52" aria-hidden="true"><path d="M20 2v6" stroke="#4E4870" stroke-width="2"/><rect x="12" y="7" width="16" height="4" rx="2" fill="#AFA1E2"/><ellipse cx="20" cy="27" rx="15" ry="16" fill="${lit ? '#F9D9E3' : '#D9D5E6'}" stroke="#4E4870" stroke-width="2.4"/>${lit ? '<ellipse cx="20" cy="27" rx="7" ry="9" fill="#FFF4F8"/>' : ''}<path d="M10 27h20M20 11v32" stroke="#4E4870" stroke-width="1.4" opacity=".4"/><rect x="13" y="42" width="14" height="4" rx="2" fill="#AFA1E2"/></svg>`;
 R.journal = v => {
@@ -160,20 +161,21 @@ R.profile = v => {
   <div class="card" style="margin-top:12px"><h3>${t('Tampilan')}</h3>
    <label>${t('Bahasa')}${sel('lang', Object.entries(LANGS))}</label>${partial ? `<p class="tiny note">${t('Menu dan petunjuk sudah diterjemahkan. Arti kata dan penjelasan materi tampil dalam bahasa Inggris untuk bahasa ini.')}</p>` : ''}
    <label>${t('Pinyin')}${sel('py', [['always', t('Selalu tampil')], ['tap', t('Tampil saat diketuk')], ['hidden', t('Disembunyikan')]])}</label>
-   <label class="row" style="margin:8px 0"><input type="checkbox" data-b="tone" ${CFG.tone ? 'checked' : ''}> ${t('Warna nada')} <span class="t1">ā</span> <span class="t2">á</span> <span class="t3">ǎ</span> <span class="t4">à</span> <span class="t0">a</span></label>
-   <label class="row" style="margin:8px 0"><input type="checkbox" data-b="trad" ${CFG.trad ? 'checked' : ''}> ${t('Tampilkan aksara tradisional sebagai info tambahan')}</label>
+   <label class="swrow"><span>${t('Warna nada')} <span class="t1">ā</span> <span class="t2">á</span> <span class="t3">ǎ</span> <span class="t4">à</span> <span class="t0">a</span></span><input type="checkbox" data-b="tone" ${CFG.tone ? 'checked' : ''}></label>
+   <label class="swrow"><span>${t('Tampilkan aksara tradisional sebagai info tambahan')}</span><input type="checkbox" data-b="trad" ${CFG.trad ? 'checked' : ''}></label>
    <label>${t('Tema')}${sel('theme', [['auto', t('Ikuti sistem')], ['light', t('Terang')], ['dark', t('Gelap')]])}</label></div>
   <div class="card" style="margin-top:12px"><h3>${t('Suara')}</h3>
    <label>${t('Suara Mandarin')}<select data-c="voice"><option value="">${t('Otomatis (terbaik)')}</option>${vs.map(x => `<option value="${esc(x.voiceURI)}" ${CFG.voice === x.voiceURI ? 'selected' : ''}>${esc(x.name)} · ${/tw|hant/i.test(x.lang) ? t('logat Taiwan') : 'zh-CN'}</option>`).join('')}</select></label>
    <p class="small">${voiceState() === 'ok' ? '' : voiceState() === 'twonly' ? t('Hanya suara logat Taiwan yang tersedia.') : t('Suara Mandarin belum ditemukan.')}</p>
    <label>${t('Kecepatan')}${sel('rate', [['normal', t('Normal')], ['slow', t('Pelan')]])}</label>
-   <label class="row" style="margin:8px 0"><input type="checkbox" data-b="sfx" ${CFG.sfx ? 'checked' : ''}> ${t('Efek suara lembut')}</label>
-   <label class="row" style="margin:8px 0"><input type="checkbox" data-b="ambient" ${CFG.ambient ? 'checked' : ''}> ${t('Suasana taman malam (suara latar)')}</label>
+   <label class="swrow"><span>${t('Efek suara lembut')}</span><input type="checkbox" data-b="sfx" ${CFG.sfx ? 'checked' : ''}></label>
+   <label class="swrow"><span>${t('Suasana taman malam (suara latar)')}</span><input type="checkbox" data-b="ambient" ${CFG.ambient ? 'checked' : ''}></label>
    <div class="row"><button class="btn soft" data-say="你好，我是团团。">${IC.vol} ${t('Tes suara')}</button></div>
    <details style="margin-top:10px"><summary><b>${t('Cara mengunduh suara Mandarin di iPhone')}</b></summary><ol class="small"><li>${t('Buka Pengaturan → Aksesibilitas → Konten Lisan → Suara.')}</li><li>${t('Pilih Mandarin (Tiongkok Daratan).')}</li><li>${t('Unduh Tingting, Li-mu, atau Yu-shu. Versi “Ditingkatkan/Premium” lebih jernih.')}</li><li>${t('Tutup aplikasi ini sepenuhnya, lalu buka lagi.')}</li></ol></details></div>
-  <div class="card" style="margin-top:12px"><h3>${t('Data')}</h3><div class="row"><button class="btn" data-bk>${t('Unduh cadangan')}</button><label class="btn ghost">${t('Pulihkan dari file')}<input type="file" accept=".json,application/json" hidden data-rs></label></div>
-   <p class="small" style="margin-top:10px">${t('Tombol di bawah hanya menghapus data aplikasi ini (awalan mcf_). Aplikasi lain di alamat yang sama tidak tersentuh.')}</p><button class="btn ghost" data-del style="color:var(--no)">${t('Hapus data aplikasi ini')}</button></div>
-  <p class="tiny mute" style="margin-top:14px">${t('Mandarin Cifocus tidak berafiliasi dengan penyelenggara HSK. Tanpa akun, tanpa pelacak; semua data tetap di perangkatmu.')}</p>`;
+  <div class="card" style="margin-top:12px"><h3>${t('Data')}</h3><div class="bkrow"><button class="btn ghost" data-bk>${t('Unduh cadangan')}</button><label class="btn ghost">${t('Pulihkan')}<input type="file" accept=".json,application/json" hidden data-rs></label><button class="btn delb" data-del>${t('Hapus data aplikasi ini')}</button></div>
+   <p class="small mute" style="margin:14px 0 0">${t('Tombol hapus hanya menyentuh data aplikasi ini. Aplikasimu yang lain aman.')}</p></div>
+  <div class="calcard"><div class="calart">${tt({ size: 124, eyes: 'happy', mouth: 'laugh', armL: 34, armR: 34, props: ['plum', 'medal', 'sparkles'] })}</div><div class="caltx"><small>${t('Dibuat oleh')}</small><strong>CAL</strong><p>© 2026 CAL. ${t('Semua hak dilindungi')}. ${t('Dilarang menyalin atau menerbitkan ulang tanpa izin.')}</p></div></div>
+  <p class="calfoot">Mandarin Cifocus · © 2026 CAL · v4 · <span style="white-space:nowrap">HSK 1–3</span><br>${t('Latihan buatan sendiri, bukan soal resmi. Tidak berafiliasi dengan penyelenggara HSK.')}<br>${t('Data goresan aksara: Hanzi Writer & Make Me a Hanzi.')}</p>`;
   const df = $('.datef input', v); df.onclick = () => { try { df.showPicker && df.showPicker(); } catch (e) {} };
   $$('[data-c]', v).forEach(i => i.onchange = () => { const k = i.dataset.c; CFG[k] = ['target', 'xpGoal'].includes(k) ? +i.value : i.value; saveCfg(); applyCfg(); if (k === 'examDate') { const dv = $('.datef .dv', v); dv.textContent = i.value ? fmtDate(i.value) : t('Pilih tanggal'); dv.classList.toggle('mute', !i.value); } if (['lang', 'py', 'theme'].includes(k)) { needUI().then(() => { buildTabs(); R.profile(v); }); } });
   $$('[data-b]', v).forEach(i => i.onchange = () => { CFG[i.dataset.b] = i.checked; saveCfg(); applyCfg(); if (i.dataset.b === 'ambient') ambient(i.checked); if (i.dataset.b === 'tone' || i.dataset.b === 'trad') R.profile(v); });

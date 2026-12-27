@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · halaman belajar: Beranda, Belajar, pelajaran, kosakata, pinyin, aksara, bacaan, audio, cerita, berbicara, menulis, hari ujian, lab */
 const TRK = {
@@ -51,14 +52,16 @@ R.home = v => {
   ${ms.map(m => { const val = Math.min(m.goal, missionVal(m)); return `<a class="mission ${val >= m.goal ? 'done' : ''}" href="${m.r}">${friend(m.fr, 52)}<div><b>${esc(t(m.t, { g: m.goal }))}</b><div class="bar ${val >= m.goal ? 'ok' : ''}"><i data-w="${val / m.goal * 100}%"></i></div></div><span class="small"><b>${val >= m.goal ? IC.check.replace('<svg', '<svg width="24" height="24"') : `${val}/${m.goal}`}</b></span></a>`; }).join('')}
   <div class="sec s-lav"><h2>${t('Aksara hari ini')}</h2></div>
   <div class="card c-sakura daycard"><div class="bigch">${hz(cw.h, cw.p)}</div><div><b style="font-size:18px">${esc(mean(cw))}</b>${cw.ex ? `<div class="exl" style="display:block">${zh(cw.ex)}</div><span class="tr">${esc(IDN() ? cw.exId : cw.exEn)}</span>` : ''}<div class="row" style="margin-top:8px">${sayB(cw.h)}<a class="btn" href="#/hanzi/${encodeURIComponent(cw.h)}">${IC.pen} ${t('Tulis')}</a></div></div></div>
-  ${nextStory ? `<div class="sec s-sky"><h2>${t('Perjalanan Tuantuan')}</h2></div>
+  ${sayHomeCard()}
+  ${nextStory ? `<div class="sec s-lav"><h2>${t('Perjalanan Tuantuan')}</h2></div>
   <a class="card c-lav daycard" href="#/story/${nextStory.id}">${scene(nextStory.sc, 96)}<div><span class="small">${t('Bab')} ${D.STORY.indexOf(nextStory) + 1} · ${lv(nextStory.lv)}</span><h3>${esc(L({ id: nextStory.t[0], en: nextStory.t[1] }))}</h3><div class="bar"><i data-w="${stDone / D.STORY.length * 100}%" style="background:var(--acc)"></i></div><span class="small">${t('{n} dari {m} bab selesai', { n: stDone, m: D.STORY.length })}</span></div></a>` : ''}
   <div class="sec s-mint"><h2>${t('Rencana hari ini')}</h2><span class="sp"></span><a class="small" href="#/plan">${t('Lihat semua')}</a></div>
   <div class="card s-mint">${plan.items.map((x, i) => `<label class="row" style="padding:6px 0"><input type="checkbox" data-pi="${i}" ${plan.done.includes(i) ? 'checked' : ''}><a href="${x.r}" class="sp" style="color:inherit">${esc(x.t)}</a></label>`).join('')}</div>
   <div class="sec s-peach"><h2>${t('Jalan pintas')}</h2></div>
   <div class="grid">
    ${[['#/pinyin', 'Tabel pinyin', '拼音', 'var(--sakura)', 'frog'], ['#/vocab', 'Kosakata', '词汇', 'var(--mint)', 'silkworm'], ['#/review', 'Lentera kesalahan', '复习', 'var(--peach)', 'hedgehog'], ['#/garden', 'Tamanku', '花园', 'var(--aqua)', 'butterfly'], ['#/speak', 'Berbicara', '口语', 'var(--orchid)', 'monkey'], ['#/examday', 'Hari ujian', '考试', 'var(--sky)', 'turtle']].map(x => `<a class="tile" href="${x[0]}" style="--tc:${x[3]}"><b>${esc(t(x[1]))}</b><span class="zh">${x[2]}</span>${friend(x[4], 56)}</a>`).join('')}
-  </div>`;
+  </div>
+  <p class="calby">${t('Dibuat oleh')} <b>CAL</b><span>© 2026 CAL</span></p>`;
   $$('[data-pi]', v).forEach(c => c.onchange = () => { togglePlan(plan.day, +c.dataset.pi, c.checked); if (c.checked) { sfx('ok'); sparkle(c, 6); } });
   animBars(v); $$('[data-cu]', v).forEach(b => countUp(b, +b.dataset.cu, 800)); heroInteract($('.hero', v));
 };
@@ -77,6 +80,7 @@ R.learn = (v, lvSel) => {
     <div class="hgreet"><h1>${t('Belajar')}</h1><div class="hsub">${t('Satu batu setiap hari')}</div></div></section>
   <div class="lvs" role="tablist">${[1, 2, 3].map(n => { const a = lvl(n), k = a.filter(l => d[l.id]).length; return `<a class="lvc l${n} ${n === L1 ? 'on' : ''}" href="#/learn/${n}" role="tab" aria-selected="${n === L1}">${moon(k / a.length, 40)}<b>HSK ${n}</b><small>${k}/${a.length}</small></a>`; }).join('')}</div>
   ${cur ? `<a class="nextcard s-${TRK[cur.tr].c.match(/--(\w+)/)[1]}" href="#/lesson/${cur.id}"><span class="ncz zh" lang="zh-Hans">${esc([...cur.z][0])}</span><span class="nct"><small>${t('Posisimu sekarang')}</small><b>${esc(L({ id: cur.t[0], en: cur.t[1] }))}</b><span class="btn pink">${IC.play} ${t('Buka')}</span></span>${friend(cur.fr, 92)}</a>` : `<div class="nextcard s-mint">${scene('graduate', 100)}<span class="nct"><b>${t('Semua pelajaran HSK {n} selesai!', { n: L1 })}</b></span></div>`}
+  <a class="nextcard s-sky" href="#/phrases"><span class="ncz zh" lang="zh-Hans">说</span><span class="nct"><small>${t('Yang biasa dipakai orang Tiongkok')}</small><b>${t('Kalimat sehari-hari')}</b><span class="btn pink">${IC.play} ${t('Buka')}</span></span>${friend('cat', 92)}</a>
   <div class="sec s-sakura"><h2>${t('Jelajahi bagian')}</h2></div>
   <div class="parts">${parts.map(x => `<a class="part s-${x[3]}" href="${x[0]}">${friend(x[4], 58)}<b>${esc(t(x[1]))}</b><small class="zh">${x[2]}</small></a>`).join('')}</div>
   <div class="sec s-mint"><h2>${t('Jalan taman')}</h2><span class="sp"></span>${cur ? `<button class="chip" data-jump>${t('Ke posisiku')}</button>` : ''}</div>

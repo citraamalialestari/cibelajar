@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · taman bulan pastel yang hidup (v2) */
 :root{
   --bg:#F8F5FE;--card:#FFFFFF;--ink:#2F2A4A;--mute:#5F5880;--line:#E6DEF7;
@@ -589,3 +590,34 @@ input[type=checkbox],input[type=radio]{height:22px;padding:0}
 .chn{position:absolute;left:-5px;top:-9px;min-width:34px;height:34px;border-radius:50%;background:var(--card);border:3px solid var(--secD);display:grid;place-items:center;font-weight:900;font-size:15px}
 .chst{display:flex;gap:3px}.chst svg{width:22px;height:22px}.chst path{fill:var(--card);stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round;opacity:.75}.chst .on path{fill:var(--acc2);opacity:1}
 .opts:has(.opt:nth-child(3):last-child .pic){grid-template-columns:repeat(3,minmax(0,1fr))}.opts:has(.pic) .opt{justify-content:center;padding:10px 4px}
+
+/* ---------- kalimat sehari-hari & CAL ---------- */
+.saylist{display:grid;gap:14px}
+.saycard{padding:16px 16px 12px;border-radius:24px;border:2.5px solid var(--sec);background:var(--card);box-shadow:0 5px 0 var(--sec)}
+.saytoday{padding:16px;border-radius:26px;background:var(--sec);box-shadow:0 6px 0 var(--secD);border:0}
+:root[data-theme=dark] :is(.saycard,.saytoday){box-shadow:0 5px 0 var(--shd)}
+.sayz .zh{font-size:30px;line-height:1.75}
+.saym>b,.saytoday>b{font-size:17px;line-height:1.35}.saym p{margin:4px 0 0}
+.sayb{margin-top:10px;align-items:center;flex-wrap:nowrap}
+.sayr{margin-top:10px;padding:8px 12px;border-radius:16px;background:var(--secL)}.sayr .zh{font-size:21px}
+.saycard .peek{display:none;min-height:44px}.saycard.hid .peek{display:inline-flex}.saycard.hid .saym{display:none}
+.sreg{padding:5px 12px;font-size:12.5px}.sreg.r-s{background:var(--sky)}.sreg.r-n{background:var(--mint)}.sreg.r-p{background:var(--orchid)}
+.saytoday .sreg{background:var(--card)}
+.fav{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--acc2);background:var(--sakuraL,var(--card));flex:none}
+.fav svg{fill:none}.fav.on svg{fill:currentColor}.fav:active{transform:scale(.9)}
+.sayq .zh{font-size:clamp(32px,9vw,42px)}.qtx{font-size:19px;line-height:1.45;margin:6px 0 14px}
+.calby{text-align:center;margin:30px 0 6px;font-size:15px;color:var(--ink)}.calby span{display:block;font-size:12.5px;color:var(--mute);margin-top:2px}
+a.mini{text-decoration:none;color:var(--ink)!important;text-align:center}
+.saytoday .sayz{background:var(--card);border-radius:18px;padding:10px 14px 8px;margin-bottom:10px}
+.saytoday .say.slow{background:var(--card)}
+.saynote{margin:4px 0 0;line-height:1.7}.saynote .zh{font-size:1.2em;line-height:1.5}
+:root[data-theme=dark] .fav{color:#F9B4CC}
+.swrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:54px;margin:0;font-weight:600}.swrow+.swrow{border-top:2px solid var(--line)}
+.swrow input[type=checkbox]{width:28px;height:28px}
+.bkrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 10px}.bkrow .btn{border-radius:20px;padding:10px 8px;min-height:56px;margin:0;text-align:center;line-height:1.2;font-size:15px}
+.bkrow .delb{grid-column:1/-1;background:var(--sakura);color:var(--ink)!important;box-shadow:0 5px 0 var(--sakuraD)}
+:root[data-theme=dark] .bkrow .delb{box-shadow:0 5px 0 var(--shd)}
+.calcard{margin-top:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;padding:20px 18px 20px 12px;border-radius:28px;background:var(--lav);color:var(--ink);box-shadow:0 6px 0 var(--lavD)}
+:root[data-theme=dark] .calcard{box-shadow:0 6px 0 var(--shd)}
+.calart{line-height:0}.caltx small{display:block;font-size:14px;font-weight:700;opacity:.85}.caltx strong{display:block;font-size:34px;line-height:1.1;font-weight:900;letter-spacing:1.5px;margin:2px 0 6px}.caltx p{margin:0;font-size:14.5px;line-height:1.5}
+.calfoot{text-align:center;font-size:13px;line-height:1.6;color:var(--mute);margin:22px 6px 8px;text-wrap:balance}

@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · Kosakata HSK 2 (tambahan 200 kata, HSK 3.0). Contoh kalimat buatan sendiri. */
 D.V2=`啊|a|part||(seruan: ya, kok)|(exclamation particle)|好 啊 ，我们 一起 去 ！|Boleh, ayo kita pergi bersama!|Sure, let's go together!
 爱好|àihào|n|个 ge|hobi|hobby|你 的 爱好 是 什么 ？|Hobimu apa?|What's your hobby?

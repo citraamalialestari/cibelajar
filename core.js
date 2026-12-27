@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · mesin inti. Semua penyimpanan memakai awalan mcf_ supaya tidak bentrok dengan aplikasi lain di alamat yang sama. */
 window.D = window.D || {};
@@ -357,7 +358,7 @@ function leaveSession() { document.body.classList.remove('insess'); }
 window.addEventListener('hashchange', route);
 /* header halaman dengan ilustrasi */
 /* warna tiap bagian: kartu, papan kepala, dan bar ikut warna ini */
-const SEC_OF = { home: 'lav', learn: 'mint', track: 'orchid', lesson: 'lav', lessonq: 'lav', vocab: 'mint', pinyin: 'sakura', hanzi: 'lav', read: 'mint', listen: 'sky', story: 'lav', speak: 'sakura', write: 'peach', examday: 'aqua', lab: 'sky', practice: 'sakura', daily: 'lav', review: 'peach', journal: 'peach', progress: 'aqua', garden: 'mint', plan: 'lav', placement: 'mint', profile: 'sakura', arena: 'peach', game: 'peach', sim: 'sky', exam: 'sky' };
+const SEC_OF = { home: 'lav', learn: 'mint', track: 'orchid', lesson: 'lav', lessonq: 'lav', vocab: 'mint', pinyin: 'sakura', hanzi: 'lav', read: 'mint', listen: 'sky', story: 'lav', speak: 'sakura', write: 'peach', examday: 'aqua', lab: 'sky', practice: 'sakura', daily: 'lav', review: 'peach', journal: 'peach', progress: 'aqua', garden: 'mint', plan: 'lav', placement: 'mint', profile: 'sakura', arena: 'peach', game: 'peach', sim: 'sky', exam: 'sky', phrases: 'sky', phraseq: 'sky' };
 function pageHead(title, sub, art, color) {
   const k = (String(color || '').match(/--(\w+)/) || [, 'lav'])[1].replace(/L$/, '');
   const v = $('#view'); if (v) { v.className = v.className.replace(/\bs-\w+/g, '').trim() + ' s-' + k; }

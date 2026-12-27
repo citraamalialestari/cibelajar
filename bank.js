@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · bank soal, pemeriksa jawaban, sesi latihan, perayaan.
    Setiap soal punya kunci unik (key). Kunci yang sudah keluar disimpan supaya soal tidak berulang sampai bank habis. */
@@ -6,7 +7,7 @@ const saveSeen = () => { const a = [...SEEN]; LS.set('seen', a.length > 6000 ? a
 const wordsLv = (lv, f) => W.filter(w => (!lv || w.lv <= lv) && (!f || f(w)));
 const ONE = w => [...w.h].length === 1;
 const isNoun = w => /^n/.test(w.pos);
-const TYPE_NAME = {
+const TYPE_NAME = { say: 'Kalimat sehari-hari',
   pic: 'Gambar → kata', mean: 'Arti kata', rev: 'Pilih aksara', listen: 'Dengar & pilih', lmean: 'Dengar & arti', tone: 'Tebak nada', py2hz: 'Pinyin → aksara', hz2py: 'Aksara → pinyin',
   dict: 'Dikte pinyin', tf: 'Benar / salah', fill: 'Isi titik-titik', order: 'Susun kalimat', qa: 'Pasangkan tanya-jawab', mw: 'Kata bantu bilangan', err: 'Cari kesalahan', read: 'Bacaan singkat',
   write: 'Tulis aksara', num: 'Angka', money: 'Uang', time: 'Jam', date: 'Tanggal', phone: 'Nomor telepon', tonegen: 'Nada acak', mpq: 'Pasangan minimal', sandhi: 'Perubahan nada', listenT: '听力', rad: 'Radikal', simi: 'Aksara kembar', cy: 'Chengyu'

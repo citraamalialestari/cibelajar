@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · Kosakata HSK 3 (tambahan 500 kata, HSK 3.0). Contoh kalimat buatan sendiri. */
 D.V3=`阿姨|āyí|n|个 ge|tante, bibi|aunt; auntie|阿姨 ，您好 ！|Halo, Tante!|Hello, auntie!
 矮|ǎi|adj||pendek (tinggi badan)|short (height)|我 比 哥哥 矮 一点儿 。|Aku sedikit lebih pendek dari kakak.|I'm a bit shorter than my brother.

@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · Kosakata HSK 1 (HSK 3.0, silabus 2025). Contoh kalimat buatan sendiri.
    Format: aksara|pinyin|jenis|kata bantu|arti Indonesia|arti Inggris|contoh (dipenggal per kata)|arti contoh (id)|arti contoh (en) */
 D.V1=`爱|ài|v||cinta; sangat suka|to love|我 爱 我 的 家 。|Aku cinta keluargaku.|I love my family.

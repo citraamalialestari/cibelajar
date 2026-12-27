@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · mulai aplikasi */
 const needUI = () => CFG.lang === 'id' ? Promise.resolve() : need('ui').catch(() => {});

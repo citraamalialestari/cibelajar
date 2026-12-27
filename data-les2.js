@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · pelajaran (bagian 2): tata bahasa HSK 2 dan HSK 3 */
 D.LES = (D.LES || []).concat([
 /* ---------- HSK 2 ---------- */

@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · pelajaran (bagian 1): Pinyin & nada, Aksara, HSK 1, Keterampilan, Budaya.
    Setiap pelajaran: t judul [id,en], z istilah Mandarin, e penjelasan [id,en], s langkah [[id,en]], x contoh [mandarin, id, en],
    m kesalahan umum [salah, benar, id, en], f isian [kalimat dengan ＿, jawaban, pengecoh, pengecoh, alasan id, alasan en], q jenis latihan khusus */

@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · data pendukung: kata di luar daftar, radikal, aksara mirip, tradisional, gambar, chengyu, kata menipu, kata bantu, pelafalan */
 /* Kata di luar daftar HSK 1–3 yang dipakai dalam contoh dan cerita: aksara|pinyin|arti id|arti en */
 D.X=`北京|Běijīng|Beijing|Beijing

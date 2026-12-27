@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · dunia taman bulan: satu pemandangan berlapis untuk layar pembuka, Beranda, dan Belajar.
    Semua warna memakai variabel --w-… yang berganti menurut jam (kelas w-pagi, w-siang, w-sore, w-malam). */

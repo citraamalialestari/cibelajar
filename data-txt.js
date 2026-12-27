@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 /* Mandarin Cifocus · teks bacaan (阅读), audio (听力), cerita, dan pasangan tanya-jawab. Semua teks ditulis sendiri untuk aplikasi ini.
    Bacaan/audio: {id, lv, t:[id,en], ln:[baris Mandarin] atau [[penutur, baris]], tr:[[id,en]], q:[soal]}
    Soal: ['mc', pertanyaan, [jawaban benar, pengecoh…], baris bukti, alasan id, alasan en] atau ['tf', pernyataan, benar?, baris bukti, alasan id, alasan en] */

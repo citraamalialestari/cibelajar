@@ -1,3 +1,4 @@
+/*! Mandarin Cifocus · © 2026 CAL. Semua hak dilindungi. Dilarang menyalin tanpa izin tertulis. Lihat berkas LICENSE. */
 'use strict';
 /* Mandarin Cifocus · efek tampilan & interaksi: kilau, kombo, bar bergerak, seret, geser, garis nada, animasi hidup */
 const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
